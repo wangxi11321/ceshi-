@@ -1,0 +1,45 @@
+# =============================================================================
+# 医疗记录系统 - 后端服务离线部署配置
+# 仅包含后端Java服务，适用于纯API服务部署场景
+# =============================================================================
+
+version: '3.8'
+
+services:
+  medical-record-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: medical-record-backend:1.0.0-prod
+    container_name: medical-record-backend
+    
+    ports:
+      - "${SERVER_PORT:-9201}:${SERVER_PORT:-9201}"
+    
+    environment:
+      # 生产环境JVM配置 - 8G内存
+      - JAVA_OPTS=-Xms8g -Xmx8g -XX:MaxGCPauseMillis=200 -XX:MetaspaceSize=512m -XX:MaxMetaspaceSize=1g -XX:MaxDirectMemorySize=2g -Djdk.tls.client.protocols=TLSv1,TLSv1.1,TLSv1.2,TLSv1.3
+      - SPRING_PROFILES_ACTIVE=prod
+      - SERVER_PORT=${SERVER_PORT:-9201}
+    
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+      - ./export:/app/export
+    
+    restart: always
+    
+    # 生产环境资源限制
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+        reservations:
+          memory: 8G
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${SERVER_PORT:-9201}/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

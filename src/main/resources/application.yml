@@ -1,0 +1,83 @@
+# =============================================================================
+# 医疗记录系统 - 基础配置文件
+# 说明：此文件只包含所有环境共享的通用配置
+# 环境特定配置请在对应的 application-{profile}.yml 中设置
+# =============================================================================
+
+spring:
+  application:
+    name: medical-record-system
+
+---
+## 服务器配置（通用）
+#server:
+#  port: 9201
+
+---
+# MyBatis Plus配置（通用）
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.medical.record.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    use-generated-keys: false
+    database-id: ${mybatis.database-id:sqlserver}  # 动态设置数据库类型，默认sqlserver
+  global-config:
+    db-config:
+      table-prefix: ""
+      enable-table-info-cache: false
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+    sql-parser-cache: false
+  configuration-properties:
+    enable-sql-log: false
+
+---
+# 管理端点配置（通用）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+---
+# 医疗记录过滤配置（通用）
+medical:
+  record:
+    # 导出目录路径配置
+    export:
+      path: ./export
+
+    # 过滤规则配置（通用规则）
+    filters:
+      # 入院记录过滤规则
+      in-record: "文档内容, ,日期,医师签名："
+      # 出院记录过滤规则
+      out-record: "文档内容,上级医师签名：,上级医师签名,医师签名：,医师签名,记录日期：,记录日期,温馨提示,住院天数"
+      # 手术记录过滤规则
+      operation-record: "文档内容,手术者,助手,麻醉者,医师签名"
+
+---
+# API 认证配置（通用）
+api:
+  auth:
+    enabled: true
+    valid-tokens:
+      - "weining-2025-lovezhouandyuasdfghjkl1234567890"
+      - "weining-2025-help01"
+
+---
+# 批处理线程池配置（通用）
+batch:
+  thread:
+    corePoolSize: 5
+    maxPoolSize: 6
+    queueCapacity: 2000
+    keepAliveTime: 60

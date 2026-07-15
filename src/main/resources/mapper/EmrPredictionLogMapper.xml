@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.EmrPredictionLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.medical.record.entity.EmrPredictionLog">
+        <id column="id" property="id"/>
+        <result column="syxh" property="syxh"/>
+        <result column="blh" property="blh"/>
+        <result column="patient_name" property="patientName"/>
+        <result column="sex" property="sex"/>
+        <result column="age" property="age"/>
+        <result column="ryksmc" property="ryksmc"/>
+        <result column="cyksmc" property="cyksmc"/>
+        <result column="ryrq" property="ryrq"/>
+        <result column="cyrq" property="cyrq"/>
+        <result column="response_time" property="responseTime"/>
+        <result column="response_result" property="responseResult"/>
+        <result column="response_length" property="responseLength"/>
+        <result column="duration_ms" property="durationMs"/>
+        <result column="status" property="status"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="model_version" property="modelVersion"/>
+        <result column="api_version" property="apiVersion"/>
+        <result column="trigger_type" property="triggerType"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+</mapper>

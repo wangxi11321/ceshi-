@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慧医疗 AI 病案智能系统 · 智能病案工作台</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+main{padding-bottom:var(--s-12)}
+
+/* ===== Hero · 深空玻璃大屏 ===== */
+.hero{
+  position:relative;overflow:hidden;
+  background:var(--bg-deep);
+  padding:var(--s-12) var(--s-8) calc(var(--s-12) + 80px);
+  color:#fff;
+  isolation:isolate;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse 800px 500px at 15% 20%,rgba(20,184,166,.25),transparent 60%),
+    radial-gradient(ellipse 700px 500px at 85% 80%,rgba(124,58,237,.20),transparent 60%),
+    radial-gradient(ellipse 600px 400px at 50% 50%,rgba(37,99,235,.20),transparent 60%);
+}
+.hero::after{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 70% 80% at 50% 50%,#000,transparent);
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 50%,#000,transparent);
+}
+.hero-content{max-width:1400px;margin:0 auto;position:relative}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:var(--r-full);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(10px);
+  font-size:12px;font-weight:600;letter-spacing:.04em;
+  color:rgba(255,255,255,.92);
+  margin-bottom:var(--s-4);
+}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--a-400);box-shadow:0 0 8px var(--a-400)}
+.hero h1{
+  font-size:54px;font-weight:900;
+  letter-spacing:-.04em;line-height:1.05;
+  background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.78) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:var(--s-4);
+  max-width:880px;
+}
+.hero h1 .accent{
+  background:linear-gradient(135deg,var(--a-300),#5EEAD4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero .lead{
+  font-size:18px;line-height:1.7;color:rgba(255,255,255,.78);
+  max-width:720px;margin-bottom:var(--s-6);
+}
+.hero-actions{display:flex;gap:var(--s-3);flex-wrap:wrap}
+.btn-hero{
+  padding:14px 24px;border-radius:var(--r-md);
+  font-size:15px;font-weight:700;cursor:pointer;
+  transition:all var(--t-base) var(--ease-out);
+  display:inline-flex;align-items:center;gap:8px;
+  border:none;font-family:inherit;line-height:1;
+  text-decoration:none;
+}
+.btn-hero.primary{
+  background:#fff;color:var(--p-700);
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.btn-hero.primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.btn-hero.ghost{
+  background:rgba(255,255,255,.08);color:#fff;
+  border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(10px);
+}
+.btn-hero.ghost:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+
+/* Hero 右侧装饰：浮动几何 */
+.hero-deco{
+  position:absolute;right:5%;top:50%;transform:translateY(-50%);
+  width:380px;height:380px;pointer-events:none;
+  display:none;
+}
+@media (min-width:1280px){.hero-deco{display:block}}
+.hero-deco-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(255,255,255,.10);
+  animation:decoSpin 30s linear infinite;
+}
+.hero-deco-ring::before{
+  content:'';position:absolute;inset:24px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+}
+.hero-deco-ring::after{
+  content:'';position:absolute;inset:48px;border-radius:50%;
+  border:1px solid rgba(20,184,166,.30);
+}
+.hero-deco-dot{
+  position:absolute;width:12px;height:12px;border-radius:50%;
+  background:var(--a-400);box-shadow:0 0 16px var(--a-400);
+  top:0;left:50%;transform:translateX(-50%);
+}
+@keyframes decoSpin{to{transform:rotate(360deg)}}
+
+/* ===== KPI 数据大屏 ===== */
+.kpi-row{
+  max-width:1400px;margin:-60px auto 0;
+  padding:0 var(--s-6);position:relative;z-index:1;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4);
+}
+.kpi{
+  position:relative;padding:var(--s-5);
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.6);
+  border-radius:var(--r-xl);
+  box-shadow:var(--sh-3);
+  overflow:hidden;cursor:pointer;
+  transition:all var(--t-base) var(--ease-out);
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad-accent);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform var(--t-base) var(--ease-out);
+}
+.kpi:hover{transform:translateY(-4px);box-shadow:var(--sh-4)}
+.kpi:hover::before{transform:scaleX(1)}
+.kpi-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:var(--s-3);
+}
+.kpi-icon{
+  width:36px;height:36px;border-radius:var(--r-md);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:linear-gradient(135deg,var(--p-50),var(--p-100));
+  color:var(--p-600);
+}
+.kpi:nth-child(1) .kpi-icon{background:linear-gradient(135deg,var(--p-500),var(--p-700));color:#fff;box-shadow:var(--glow-p)}
+.kpi:nth-child(2) .kpi-icon{background:linear-gradient(135deg,var(--a-500),var(--a-700));color:#fff;box-shadow:var(--glow-a)}
+.kpi:nth-child(3) .kpi-icon{background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;box-shadow:0 0 24px rgba(245,158,11,.25)}
+.kpi:nth-child(4) .kpi-icon{background:linear-gradient(135deg,#8B5CF6,#7C3AED);color:#fff;box-shadow:var(--glow-v)}
+.kpi-trend{
+  font-size:11px;font-weight:700;padding:3px 8px;border-radius:var(--r-sm);
+  background:var(--success-soft);color:#047857;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.kpi-trend.down{background:var(--danger-soft);color:#B91C1C}
+.kpi-value{
+  font-size:42px;font-weight:900;line-height:1;letter-spacing:-.02em;
+  background:var(--grad-text);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:var(--s-1);
+  display:flex;align-items:baseline;gap:4px;
+}
+.kpi-unit{font-size:18px;font-weight:700;color:var(--text-3);-webkit-text-fill-color:var(--text-3)}
+.kpi-label{font-size:13px;color:var(--text-2);font-weight:500}
+.kpi-spark{
+  position:absolute;bottom:0;right:0;width:80px;height:40px;opacity:.6;
+  pointer-events:none;
+}
+
+/* ===== 三大功能区 ===== */
+.section{max-width:1400px;margin:0 auto;padding:var(--s-10) var(--s-6) 0}
+.section-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:var(--s-6);flex-wrap:wrap;gap:var(--s-3);
+}
+.section-title{
+  font-size:28px;font-weight:800;color:var(--text-1);
+  letter-spacing:-.02em;line-height:1.2;
+}
+.section-title small{
+  display:block;font-size:13px;font-weight:500;color:var(--text-3);
+  margin-top:4px;letter-spacing:0;
+}
+.section-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:var(--r-full);
+  background:var(--p-50);color:var(--p-700);
+  font-size:11px;font-weight:700;letter-spacing:.04em;
+  margin-bottom:var(--s-2);
+}
+
+.feature-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);
+}
+.feature{
+  position:relative;display:block;padding:var(--s-6);
+  background:#fff;border:1px solid rgba(15,23,42,.04);
+  border-radius:var(--r-2xl);
+  box-shadow:var(--sh-2);
+  transition:all var(--t-base) var(--ease-out);
+  overflow:hidden;text-decoration:none;color:inherit;
+}
+.feature::before{
+  content:'';position:absolute;inset:-1px;border-radius:var(--r-2xl);
+  padding:1.5px;
+  background:var(--grad-accent);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity var(--t-base);
+}
+.feature:hover{transform:translateY(-6px);box-shadow:var(--sh-4)}
+.feature:hover::before{opacity:1}
+.feature::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,.08),transparent 70%);
+  pointer-events:none;
+}
+.feature-icon{
+  width:56px;height:56px;border-radius:var(--r-lg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin-bottom:var(--s-4);position:relative;
+  background:linear-gradient(135deg,var(--p-500),var(--p-700));
+  color:#fff;box-shadow:var(--glow-p);
+}
+.feature.f2 .feature-icon{background:linear-gradient(135deg,var(--a-500),var(--a-700));box-shadow:var(--glow-a)}
+.feature.f3 .feature-icon{background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 0 24px rgba(245,158,11,.3)}
+.feature h3{
+  font-size:20px;font-weight:800;color:var(--text-1);
+  margin-bottom:var(--s-2);letter-spacing:-.01em;position:relative;
+}
+.feature p{
+  font-size:13.5px;line-height:1.7;color:var(--text-3);
+  margin-bottom:var(--s-4);position:relative;
+}
+.feature-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:700;color:var(--p-600);
+  position:relative;
+  transition:gap var(--t-fast);
+}
+.feature:hover .feature-cta{gap:10px}
+.feature-cta::after{content:'→'}
+
+/* ===== 端到端流程 ===== */
+.flow{
+  position:relative;background:#fff;
+  border:1px solid rgba(15,23,42,.04);
+  border-radius:var(--r-2xl);
+  padding:var(--s-7);
+  box-shadow:var(--sh-2);
+  margin-top:var(--s-8);
+  overflow:hidden;
+}
+.flow::before{
+  content:'';position:absolute;top:0;right:0;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(20,184,166,.08),transparent 60%);
+  pointer-events:none;
+}
+.flow-line{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-3);
+  margin-top:var(--s-6);position:relative;
+}
+.flow-step{text-align:center;position:relative;z-index:1}
+.flow-step::after{
+  content:'';position:absolute;top:32px;left:50%;right:-50%;
+  height:2px;
+  background:linear-gradient(90deg,var(--p-300),var(--a-400));
+  z-index:-1;
+}
+.flow-step:last-child::after{display:none}
+.flow-circle{
+  width:64px;height:64px;border-radius:50%;
+  background:#fff;
+  border:2px solid var(--p-200);
+  color:var(--p-600);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin:0 auto var(--s-3);
+  position:relative;z-index:1;
+  transition:all var(--t-base);
+}
+.flow-step:hover .flow-circle{transform:scale(1.1);border-color:var(--p-500);box-shadow:var(--glow-p)}
+.flow-step:nth-child(2) .flow-circle{border-color:var(--a-300);color:var(--a-600)}
+.flow-step:nth-child(2):hover .flow-circle{border-color:var(--a-500);box-shadow:var(--glow-a)}
+.flow-step:nth-child(3) .flow-circle{border-color:#FDE68A;color:#B45309}
+.flow-step:nth-child(4) .flow-circle{border-color:#DDD6FE;color:#7C3AED}
+.flow-title{font-weight:700;font-size:14px;color:var(--text-1);margin-bottom:2px}
+.flow-sub{font-size:11.5px;color:var(--text-3)}
+
+/* ===== 响应式 ===== */
+@media (max-width:1200px){
+  .hero h1{font-size:42px}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .feature-grid{grid-template-columns:1fr}
+  .flow-line{grid-template-columns:repeat(2,1fr);gap:var(--s-6)}
+  .flow-step::after{display:none}
+}
+@media (max-width:768px){
+  .hero{padding:var(--s-8) var(--s-4) calc(var(--s-8) + 60px)}
+  .hero h1{font-size:32px}
+  .kpi-row{padding:0 var(--s-4);grid-template-columns:1fr}
+  .kpi-value{font-size:36px}
+  .section{padding:var(--s-8) var(--s-4) 0}
+  .section-title{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <a class="brand" href="index.html">
+    <div class="brand-mark">⚕</div>
+    <div class="brand-text">慧医疗<small>· 智能病案工作台</small></div>
+  </a>
+  <nav class="nav-tabs">
+    <a class="nav-tab active" href="index.html">🏠 总览</a>
+    <a class="nav-tab" href="diagnosis.html">🧠 AI 诊断</a>
+    <a class="nav-tab" href="summary.html">📄 病历生成</a>
+    <a class="nav-tab" href="coding.html">🔖 智能编码</a>
+  </nav>
+  <div class="header-right">
+    <div class="transparency-badge">
+      <span class="pulse-dot"></span>
+      <span>实时透明化</span>
+    </div>
+    <button class="doctor-info" id="doctorSwitcher">
+      <div class="doctor-avatar">张</div>
+      <div>
+        <div class="doctor-name">张主任</div>
+        <div class="doctor-dept">心内科 · 主任医师</div>
+      </div>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="dot"></span>
+        AI · 病案 · 临床决策 · 实时协同
+      </div>
+      <h1>让 AI 重塑病案工作流<br><span class="accent">让临床决策可解释</span></h1>
+      <p class="lead">从入院诊断、出院记录到病案编码，AI 全链路赋能。每一个推荐都附带证据回溯与推理链路，让临床决策可解释、可信任。</p>
+      <div class="hero-actions">
+        <a class="btn-hero primary" data-ripple href="diagnosis.html" data-tip="按 1 直达">🚀 立即体验 AI 诊断</a>
+        <a class="btn-hero ghost" data-ripple href="summary.html" data-tip="按 2 直达">📄 查看病历生成演示</a>
+      </div>
+    </div>
+    <div class="hero-deco" aria-hidden="true">
+      <div class="hero-deco-ring"><div class="hero-deco-dot"></div></div>
+    </div>
+  </section>
+
+  <!-- KPI 数据大屏 -->
+  <div class="kpi-row">
+    <div class="kpi" data-ripple data-tip="基于测试集统计">
+      <div class="kpi-head">
+        <div class="kpi-icon">🧠</div>
+        <span class="kpi-trend">↑ 3.2%</span>
+      </div>
+      <div class="kpi-value"><span data-counter="98.6" data-suffix="">98.6</span><span class="kpi-unit">%</span></div>
+      <div class="kpi-label">AI 诊断准确率</div>
+    </div>
+    <div class="kpi" data-ripple data-tip="AI 与标准编码的匹配率">
+      <div class="kpi-head">
+        <div class="kpi-icon">🔖</div>
+        <span class="kpi-trend">↑ 1.8%</span>
+      </div>
+      <div class="kpi-value"><span data-counter="95.0">95.0</span><span class="kpi-unit">%</span></div>
+      <div class="kpi-label">编码一致率</div>
+    </div>
+    <div class="kpi" data-ripple data-tip="生成一份完整病历平均耗时">
+      <div class="kpi-head">
+        <div class="kpi-icon">⚡</div>
+        <span class="kpi-trend down">↓ 87%</span>
+      </div>
+      <div class="kpi-value"><span data-counter="3.2">3.2</span><span class="kpi-unit">s</span></div>
+      <div class="kpi-label">病历生成耗时</div>
+    </div>
+    <div class="kpi" data-ripple data-tip="全国已接入医院数量">
+      <div class="kpi-head">
+        <div class="kpi-icon">🏥</div>
+        <span class="kpi-trend">+6 本月</span>
+      </div>
+      <div class="kpi-value"><span data-counter="42">42</span><span class="kpi-unit">+</span></div>
+      <div class="kpi-label">已上线医院</div>
+    </div>
+  </div>
+
+  <!-- 三大功能 -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">CORE CAPABILITIES</div>
+        <h2 class="section-title">三大核心能力<small>覆盖病案全生命周期 · 一键直达</small></h2>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <a class="feature" data-ripple data-tip="按 1 直达" href="diagnosis.html">
+        <div class="feature-icon">🧠</div>
+        <h3>AI 出院诊断</h3>
+        <p>基于检验、病程、影像等多源数据，AI 自动推荐主次诊断，附带透明化证据与知识图谱。</p>
+        <span class="feature-cta">进入演示</span>
+      </a>
+      <a class="feature f2" data-ripple data-tip="按 2 直达" href="summary.html">
+        <div class="feature-icon">📄</div>
+        <h3>AI 病历生成</h3>
+        <p>从原始病历一键生成标准化出院小结，7 段可编辑内容、加载动效与高亮反馈。</p>
+        <span class="feature-cta">进入演示</span>
+      </a>
+      <a class="feature f3" data-ripple data-tip="按 3 直达" href="coding.html">
+        <div class="feature-icon">🔖</div>
+        <h3>智能编码</h3>
+        <p>AI 自动匹配 ICD-10 编码，与标准编码对比；证据回溯一键定位病历位置。</p>
+        <span class="feature-cta">进入演示</span>
+      </a>
+    </div>
+
+    <!-- 端到端流程 -->
+    <div class="flow">
+      <div class="section-head" style="margin-bottom:0;">
+        <div>
+          <div class="section-tag">END-TO-END</div>
+          <h2 class="section-title" style="font-size:20px;">端到端流程<small>从数据采集到编码归档 · AI 全程辅助</small></h2>
+        </div>
+      </div>
+      <div class="flow-line">
+        <div class="flow-step">
+          <div class="flow-circle">📥</div>
+          <div class="flow-title">数据采集</div>
+          <div class="flow-sub">HIS / EMR / 检验</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-circle">🧠</div>
+          <div class="flow-title">AI 诊断</div>
+          <div class="flow-sub">智能推荐诊断</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-circle">📄</div>
+          <div class="flow-title">病历生成</div>
+          <div class="flow-sub">出院小结</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-circle">🔖</div>
+          <div class="flow-title">智能编码</div>
+          <div class="flow-sub">ICD-10</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* 自定义快捷键 */
+window.KBD_SHORTCUTS=[
+  {keys:['1'],desc:'前往 AI 诊断'},
+  {keys:['2'],desc:'前往病历生成'},
+  {keys:['3'],desc:'前往智能编码'},
+  {keys:['Alt','F'],desc:'全局搜索'},
+  {keys:['?'],desc:'显示/隐藏快捷键浮窗'},
+  {keys:['Esc'],desc:'关闭弹窗'}
+];
+
+/* 医生切换 */
+const DOCTORS=[
+  {name:'张主任',avatar:'张',dept:'心内科 · 主任医师',role:'doctor'},
+  {name:'李医生',avatar:'李',dept:'心内科 · 主治医师',role:'doctor'},
+  {name:'王编码员',avatar:'王',dept:'病案室 · 编码员',role:'coder'}
+];
+let idx=0;
+document.getElementById('doctorSwitcher').addEventListener('click',()=>{
+  idx=(idx+1)%DOCTORS.length;
+  const d=DOCTORS[idx];
+  const sw=document.getElementById('doctorSwitcher');
+  sw.querySelector('.doctor-avatar').textContent=d.avatar;
+  sw.querySelector('.doctor-name').textContent=d.name;
+  sw.querySelector('.doctor-dept').textContent=d.dept;
+  showToast('已切换为：'+d.name+'（'+d.dept+'）');
+});
+
+/* 端到端流程 · 点击节点显示详情 */
+const FLOW_DETAILS={
+  '数据采集':{icon:'📥',detail:'通过 FHIR / HL7 等标准协议，对接医院 HIS、EMR、LIS、PACS 系统，实时采集结构化与非结构化数据。所有数据脱敏处理，符合《个人信息保护法》。'},
+  'AI 诊断':{icon:'🧠',detail:'融合千亿参数医学大模型与科室专科模型，秒级生成主次诊断推荐。每条推荐附带证据出处、知识图谱与推理链路，确保可解释可信任。'},
+  '病历生成':{icon:'📄',detail:'一键将散落的检验、病程、手术记录整合为标准化出院小结。支持医生在线修改与回溯，生成效率提升 87%。'},
+  '智能编码':{icon:'🔖',detail:'基于 ICD-10 / ICD-9-CM-3 知识库，自动生成主诊断与操作编码，并与编码员填写编码对比。编码一致率 95% 以上。'}
+};
+document.querySelectorAll('.flow-step').forEach(step=>{
+  step.style.cursor='pointer';
+  step.setAttribute('data-ripple','');
+  step.setAttribute('tabindex','0');
+  const title=step.querySelector('.flow-title').textContent;
+  step.addEventListener('click',()=>{
+    const f=FLOW_DETAILS[title];
+    if(!f)return;
+    openFlowModal(f);
+  });
+});
+
+/* Modal 容器 */
+(function ensureModal(){
+  if(document.getElementById('modalOverlay'))return;
+  const m=document.createElement('div');
+  m.className='modal-overlay';
+  m.id='modalOverlay';
+  m.innerHTML='<div class="modal-content"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div>';
+  document.body.appendChild(m);
+  document.getElementById('modalClose').addEventListener('click',()=>m.classList.remove('active'));
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active')});
+})();
+function openFlowModal(f){
+  const modal=document.getElementById('modalOverlay');
+  document.getElementById('modalBody').innerHTML=`
+    <h2 class="modal-title">${f.icon} ${Object.keys(FLOW_DETAILS).find(k=>FLOW_DETAILS[k]===f)}</h2>
+    <p class="modal-subtitle">端到端流程节点 · 详细说明</p>
+    <div style="background:linear-gradient(135deg,var(--n-50),#fff);padding:20px;border-radius:var(--r-lg);border:1px solid rgba(15,23,42,.04);line-height:1.85;font-size:13.5px;color:var(--text-2);">
+      ${f.detail}
+    </div>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="modal-btn modal-btn-primary" id="flowOk" style="max-width:200px;margin:0 auto;">我知道了</button>
+    </div>`;
+  modal.classList.add('active');
+  document.getElementById('flowOk').addEventListener('click',()=>modal.classList.remove('active'));
+}
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

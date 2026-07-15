@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.AiCodingMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="AiCodingResultMap" type="com.medical.record.entity.AiCoding">
+        <id column="syxh" property="syxh" />
+        <result column="bah" property="bah" />
+        <result column="codeType" property="codeType" />
+        <result column="typeName" property="typeName" />
+        <result column="codeName" property="codeName" />
+        <result column="flag" property="flag" />
+        <result column="ord" property="ord" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+    </resultMap>
+
+    <!-- 根据患者ID列表查询AI编码信息 -->
+    <select id="selectAiCodingByPatIdList" resultMap="AiCodingResultMap">
+        SELECT
+        patid AS syxh,
+        outdate,
+        PatNo AS bah,
+        (CASE WHEN IcdeType IN (31,32) THEN 2 ELSE 7 END) AS codeType,
+        (CASE WHEN IcdeType IN (31,32) THEN '出院诊断' ELSE '病理诊断' END) AS typeName,
+        (CASE WHEN IcdeType = 31 THEN '主要诊断' ELSE '其他诊断' END) AS codeName,
+        IcdeType AS flag,
+        IcdeNumb AS ord,
+        IcdeCode AS code,
+        IcdeName AS name
+        FROM [u_medcardV10].[dbo].[vw_icde_yy] (nolock)
+        WHERE patid IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND IsRegist = 1
+    </select>
+    <!-- 根据出院日期范围从vw_icde_yy视图查询首页序号列表 -->
+    <select id="selectSyxhByCyrqRangeFromVwIcde" resultType="java.lang.String">
+        SELECT DISTINCT icde.patid AS syxh
+        FROM [u_medcardV10].[dbo].[vw_icde_yy] icde (nolock)
+
+        WHERE icde.outdate &gt;= #{startDate}
+        AND icde.outdate &lt;= #{endDate}
+        AND icde.IsRegist = 1
+        AND IcdeType=31
+        AND ISNULL(icdecode_yy1,'') &lt;&gt; ''
+    </select>
+
+</mapper>

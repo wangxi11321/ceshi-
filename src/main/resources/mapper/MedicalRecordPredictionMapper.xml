@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.MedicalRecordPredictionMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.medical.record.entity.MedicalRecordPrediction">
+        <id column="id" property="id" />
+        <result column="syxh" property="syxh" />
+        <result column="bah" property="bah" />
+        <result column="cyrq" property="cyrq" />
+        <result column="flag" property="flag" />
+        <result column="prediction_type" property="predictionType" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="ord" property="ord" />
+        <result column="prediction_duration" property="predictionDuration" />
+        <result column="model_version" property="modelVersion" />
+        <result column="api_version" property="apiVersion" />
+        <result column="sys_flag" property="sysFlag" />
+        <result column="trigger_type" property="triggerType" />
+        <result column="prediction_status" property="predictionStatus" />
+        <result column="is_reference" property="isReference" />
+        <result column="review_status" property="reviewStatus" />
+        <result column="reviewer_id" property="reviewerId" />
+        <result column="review_time" property="reviewTime" />
+        <result column="review_comments" property="reviewComments" />
+        <result column="raw_data" property="rawData" />
+        <result column="prediction_result" property="predictionResult" />
+        <result column="failure_reason" property="failureReason" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+    </resultMap>
+
+    <!-- 根据syxh查询预测记录 -->
+    <select id="selectBySyxh" resultMap="BaseResultMap">
+        SELECT TOP 1 * FROM medical_record_prediction(nolock) WHERE syxh = #{syxh}
+    </select>
+
+    <!-- 批量插入预测记录（忽略重复） -->
+    <insert id="batchInsertIgnore">
+    MERGE medical_record_prediction WITH (HOLDLOCK) AS target
+    USING (
+        VALUES
+        <foreach collection="records" item="record" separator=",">
+            (#{record.syxh}, #{record.bah}, #{record.cyrq}, #{record.flag}, #{record.predictionType}, #{record.code}, #{record.name},
+             #{record.ord}, #{record.predictionDuration}, #{record.modelVersion}, #{record.apiVersion}, #{record.sysFlag}, 
+             #{record.triggerType}, #{record.predictionStatus}, #{record.isReference}, #{record.reviewStatus}, 
+             #{record.reviewerId}, #{record.reviewTime}, #{record.reviewComments}, #{record.rawData}, #{record.predictionResult},
+             #{record.failureReason}, #{record.createTime}, #{record.updateTime}, #{record.createBy}, #{record.updateBy})
+        </foreach>
+    ) AS source (syxh, bah, cyrq, flag, prediction_type, code, name, ord, prediction_duration, model_version, api_version, 
+                 sys_flag, trigger_type, prediction_status, is_reference, review_status, reviewer_id, review_time, 
+                 review_comments, raw_data, prediction_result, failure_reason, create_time, update_time, create_by, update_by)
+    ON (target.syxh = source.syxh AND target.flag = source.flag AND target.code = source.code)
+    WHEN NOT MATCHED THEN
+        INSERT (syxh, bah, cyrq, flag, prediction_type, code, name, ord, prediction_duration, model_version, api_version, 
+                sys_flag, trigger_type, prediction_status, is_reference, review_status, reviewer_id, review_time, 
+                review_comments, raw_data, prediction_result, failure_reason, create_time, update_time, create_by, update_by)
+        VALUES (source.syxh, source.bah, source.cyrq, source.flag, source.prediction_type, source.code, source.name, source.ord, 
+                source.prediction_duration, source.model_version, source.api_version, source.sys_flag, source.trigger_type,
+                source.prediction_status, source.is_reference, source.review_status, source.reviewer_id, source.review_time,
+                source.review_comments, source.raw_data, source.prediction_result, source.failure_reason,
+                source.create_time, source.update_time, source.create_by, source.update_by);
+</insert>
+
+
+    <!-- 根据syxh查询预测记录 -->
+    <select id="selectExistingSyxhByList" resultType="java.lang.String">
+        SELECT DISTINCT syxh FROM medical_record_prediction(nolock)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+    </select>
+
+
+    <!-- 根据syxh列表查询AI预测结果（flag=0主要诊断） -->
+    <select id="selectAiPredictionBySyxhList" resultMap="BaseResultMap">
+        SELECT * FROM medical_record_prediction(nolock)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND flag = 0
+        AND prediction_status = 2
+        ORDER BY syxh, ord
+    </select>
+
+    <!-- 根据出院日期范围查询AI预测结果（flag=0主要诊断） -->
+    <select id="selectAiPredictionByCyrqRange" resultMap="BaseResultMap">
+        SELECT * FROM medical_record_prediction(nolock)
+        WHERE cyrq &gt;= #{startDate}
+        AND cyrq &lt;= #{endDate}
+        AND flag = 0
+        AND prediction_status = 2
+        ORDER BY syxh, ord
+    </select>
+
+
+</mapper>

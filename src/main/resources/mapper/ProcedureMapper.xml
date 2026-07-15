@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.ProcedureMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ProcedureResultMap" type="com.medical.record.entity.Procedures">
+        <id column="syxh" property="syxh" />
+        <result column="blh" property="blh" />
+        <result column="ord" property="ord" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="date" property="date" />
+        <result column="djdm" property="djdm" />
+        <result column="djmc" property="level" />
+        <result column="memo" property="memo" />
+        <result column="OperType" property="operType" />
+    </resultMap>
+
+    <!-- SQL Server版本 -->
+    <select id="selectProceduresByPatIdList" resultMap="ProcedureResultMap" databaseId="sqlserver">
+        SELECT 
+            a.PatId syxh, 
+            a.ExtNo blh, 
+            b.OperNumb ord, 
+            b.OperIcpm code, 
+            b.OperName name, 
+            b.OperDate date,  
+            ss.djdm, 
+            ss.djmc level, 
+            ss.memo, 
+            ss.OperType
+        FROM t_dmr_card_base a(nolock)
+        INNER JOIN T_dmr_card_icpm b(nolock) ON a.PatId = b.patid 
+        INNER JOIN [dbo].[SS_SSMZK] ss(nolock) ON b.OperIcpm COLLATE chinese_prc_ci_as = ss.id  
+        WHERE a.PatId IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- SQL Server版本 - 查询未登记手术 -->
+    <select id="selectUnregisteredProceduresByPatIdList" resultMap="ProcedureResultMap" databaseId="sqlserver">
+        SELECT 
+            a.PatId syxh, 
+            a.ExtNo blh, 
+            b.OperNumb ord, 
+            b.OperIcpm code, 
+            b.OperName name, 
+            b.OperDate date,  
+            ss.djdm, 
+            ss.djmc level, 
+            ss.memo, 
+            ss.OperType
+        FROM t_dmr_card_base a(nolock)
+        INNER JOIN T_dmr_card_icpm b(nolock) ON a.PatId = b.patid 
+        INNER JOIN [dbo].[SS_SSMZK] ss(nolock) ON b.OperIcpm COLLATE chinese_prc_ci_as = ss.id  
+        WHERE a.PatId IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND ISNULL(a.IsRegist,0)=0
+    </select>
+
+    <!-- H2版本 -->
+    <select id="selectProceduresByPatIdList" resultMap="ProcedureResultMap" databaseId="h2">
+        SELECT 
+            a.PatId syxh, 
+            a.ExtNo blh, 
+            b.OperNumb ord, 
+            b.OperIcpm code, 
+            b.OperName name, 
+            b.OperDate date,  
+            ss.djdm, 
+            ss.djmc level, 
+            ss.memo, 
+            ss.OperType
+        FROM "CISDB_dbo".T_dmr_card_base a
+        INNER JOIN "CISDB_dbo".T_dmr_card_icpm b ON a.PatId = b.patid 
+        INNER JOIN "CISDB_dbo".SS_SSMZK ss ON b.OperIcpm = ss.id  
+        WHERE a.PatId IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- H2版本 - 查询未登记手术 -->
+    <select id="selectUnregisteredProceduresByPatIdList" resultMap="ProcedureResultMap" databaseId="h2">
+        SELECT 
+            a.PatId syxh, 
+            a.ExtNo blh, 
+            b.OperNumb ord, 
+            b.OperIcpm code, 
+            b.OperName name, 
+            b.OperDate date,  
+            ss.djdm, 
+            ss.djmc level, 
+            ss.memo, 
+            ss.OperType
+        FROM "CISDB_dbo".T_dmr_card_base a
+        INNER JOIN "CISDB_dbo".T_dmr_card_icpm b ON a.PatId = b.patid 
+        INNER JOIN "CISDB_dbo".SS_SSMZK ss ON b.OperIcpm = ss.id  
+        WHERE a.PatId IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND COALESCE(a.IsRegist,0)=0
+    </select>
+
+</mapper>

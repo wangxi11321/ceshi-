@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.RisReportMapper">
+    <!-- 结果映射 -->
+    <resultMap id="RisReportResultMap" type="com.medical.record.entity.RisResults">
+        <id column="patId" property="patId"/>
+        <result column="itemName" property="itemName"/>
+        <result column="itemResult" property="itemResult"/>
+        <result column="reportTime" property="reportTime"/>
+        <result column="checkView" property="checkView"/>
+        <result column="checkPart" property="checkPart"/>
+    </resultMap>
+
+    <!-- 根据患者ID列表查询检查报告 - SQL Server版本 -->
+    <select id="selectRisReportsByPatIdList" resultMap="RisReportResultMap" databaseId="sqlserver">
+        WITH CombinedResults AS (SELECT a.cureNo AS patId,
+        a.ApplyNo AS applyNo,
+        COALESCE(a.ReportTime,A.ApplyTime) AS reportTime,
+        MAX(b.InstName) AS itemName,
+        MAX(CASE WHEN c.ItemCode = 'JCXM' THEN c.ItemResult END) AS checkProject,
+        MAX(CASE WHEN c.ItemCode = 'bw' THEN c.ItemResult END) AS checkPart,
+        MAX(CASE WHEN c.ItemCode = 'jcjl' THEN c.ItemResult END) AS itemResult,
+        MAX(CASE WHEN c.ItemCode = 'jcsj' THEN c.ItemResult END) AS checkView
+        FROM [MIIS6.0].dbo.ris_list a (NOLOCK)
+        INNER JOIN [MIIS6.0].dbo.Instrument b (NOLOCK)
+        ON a.ReportID = b.InstID
+        INNER JOIN [MIIS6.0].dbo.RIS_Result c (NOLOCK) ON a.ApplyNo = c.ApplyNo
+        WHERE a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        and a.WardOrReg=1
+        GROUP BY a.cureNo, a.ApplyNo,  COALESCE(a.ReportTime,A.ApplyTime)
+
+        UNION ALL
+
+        SELECT a.cureNo AS patId,
+        a.ApplyNo AS applyNo,
+        COALESCE(a.ReportTime,A.ApplyTime) AS reportTime,
+        MAX(b.InstName) AS itemName,
+        MAX(CASE WHEN c.ItemCode = 'JCXM' THEN c.ItemResult END) AS checkProject,
+        MAX(CASE WHEN c.ItemCode = 'bw' THEN c.ItemResult END) AS checkPart,
+        MAX(CASE WHEN c.ItemCode = 'jcjl' THEN c.ItemResult END) AS itemResult,
+        MAX(CASE WHEN c.ItemCode = 'jcsj' THEN c.ItemResult END) AS checkView
+        FROM [RMIIS50].dbo.ris_list a (NOLOCK)
+        INNER JOIN [RMIIS50].dbo.Instrument b (NOLOCK)
+        ON a.ReportID = b.InstID
+        INNER JOIN [RMIIS50].dbo.RIS_Result c (NOLOCK) ON a.ApplyNo = c.ApplyNo
+        WHERE a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        and a.WardOrReg=1
+        GROUP BY a.cureNo, a.ApplyNo,  COALESCE(a.ReportTime,A.ApplyTime)
+        )
+        SELECT patId,
+        applyNo,
+        reportTime,
+        itemName,
+        checkProject,
+        COALESCE(checkPart, checkProject) AS checkPart,
+        itemResult,
+        checkView
+        FROM CombinedResults;
+    </select>
+
+    <!-- 根据患者ID列表查询检查报告 - H2版本 -->
+    <select id="selectRisReportsByPatIdList" resultMap="RisReportResultMap" databaseId="h2">
+        WITH CombinedResults AS (SELECT a.cureNo AS patId,
+        a.ApplyNo AS applyNo,
+        COALESCE(a.ReportTime,A.ApplyTime) AS reportTime,
+        MAX(b.InstName) AS itemName,
+        MAX(CASE WHEN c.ItemCode = 'JCXM' THEN c.ItemResult END) AS checkProject,
+        MAX(CASE WHEN c.ItemCode = 'bw' THEN c.ItemResult END) AS checkPart,
+        MAX(CASE WHEN c.ItemCode = 'jcjl' THEN c.ItemResult END) AS itemResult,
+        MAX(CASE WHEN c.ItemCode = 'jcsj' THEN c.ItemResult END) AS checkView
+        FROM "MIIS6_0_dbo".ris_list a
+        INNER JOIN "MIIS6_0_dbo".Instrument b
+        ON a.ReportID = b.InstID
+        INNER JOIN "MIIS6_0_dbo".RIS_Result c ON a.ApplyNo = c.ApplyNo
+        WHERE a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        GROUP BY a.cureNo, a.ApplyNo, COALESCE(a.ReportTime,A.ApplyTime)
+
+        UNION ALL
+
+        SELECT a.cureNo AS patId,
+        a.ApplyNo AS applyNo,
+        COALESCE(a.ReportTime,A.ApplyTime) AS reportTime,
+        MAX(b.InstName) AS itemName,
+        MAX(CASE WHEN c.ItemCode = 'JCXM' THEN c.ItemResult END) AS checkProject,
+        MAX(CASE WHEN c.ItemCode = 'bw' THEN c.ItemResult END) AS checkPart,
+        MAX(CASE WHEN c.ItemCode = 'jcjl' THEN c.ItemResult END) AS itemResult,
+        MAX(CASE WHEN c.ItemCode = 'jcsj' THEN c.ItemResult END) AS checkView
+        FROM "RMIIS50_dbo".ris_list a
+        INNER JOIN "RMIIS50_dbo".Instrument b
+        ON a.ReportID = b.InstID
+        INNER JOIN "RMIIS50_dbo".RIS_Result c ON a.ApplyNo = c.ApplyNo
+        WHERE a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        GROUP BY a.cureNo, a.ApplyNo,  COALESCE(a.ReportTime,A.ApplyTime)
+        )
+        SELECT patId,
+        applyNo,
+        reportTime,
+        itemName,
+        checkProject,
+        COALESCE(checkPart, checkProject) AS checkPart,
+        itemResult,
+        checkView
+        FROM CombinedResults;
+    </select>
+
+    <!-- 根据患者ID查询检查报告
+     SELECT
+            a.cureNo patId,
+            b.InstName itemName,
+            c.ItemResult itemResult
+        FROM ris_list a(nolock)
+        INNER JOIN Instrument b(nolock) ON a.ReportID = b.InstID
+        INNER JOIN RIS_Result c(nolock) ON a.ApplyNo = c.ApplyNo AND c.ItemCode = 'JCJL'
+        WHERE a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND a.DeleteFlag &lt;&gt; '1'
+        AND a.Status &gt; '50'
+    -->
+
+
+    <!-- SELECT
+        a.cureNo AS patId,
+        a.ApplyNo AS applyNo,
+        max(a.ReportTime) AS reportTime,
+        MAX( b.InstName ) AS itemName,
+
+        MAX(CASE WHEN c.ItemCode = 'JCXM' THEN c.ItemResult END) AS checkProject,
+
+        MAX(CASE WHEN c.ItemCode = 'bw' THEN c.ItemResult END) AS checkPart,
+
+        MAX(CASE WHEN c.ItemCode = 'jcjl' THEN c.ItemResult END) AS itemResult,
+        MAX(CASE WHEN c.ItemCode = 'jcsj' THEN c.ItemResult END) AS checkView
+        FROM ris_list a (nolock)
+        INNER JOIN Instrument b(nolock) ON a.ReportID = b.InstID
+        INNER JOIN RIS_Result c (nolock)
+        ON a.ApplyNo = c.ApplyNo
+        WHERE a.cureNo in
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        GROUP BY a.cureNo, a.ApplyNo; -->
+</mapper>

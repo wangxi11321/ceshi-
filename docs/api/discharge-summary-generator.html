@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能出院记录生成系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        h2 {
+            font-size: 20px;
+            color: #1a1a1a;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            margin: 20px 0 12px 0;
+            padding-left: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .record-section {
+            margin-bottom: 16px;
+        }
+
+        .record-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .record-content {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #666;
+            padding: 12px;
+            background: #fafafa;
+            border-radius: 6px;
+            min-height: 60px;
+        }
+
+        .diagnosis-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .diagnosis-item {
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+        }
+
+        .diagnosis-order {
+            width: 24px;
+            height: 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .diagnosis-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .progress-icon {
+            font-size: 20px;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .editable-area {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.8;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .editable-area:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-top: 4px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .highlight-new {
+            animation: highlightFade 2s ease-in-out;
+        }
+
+        @keyframes highlightFade {
+            0% { background-color: #fff9c4; }
+            100% { background-color: #fafafa; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header-card">
+            <h1>🤖 AI智能出院记录生成系统</h1>
+            <div class="subtitle">基于患者完整医疗记录，自动生成标准化出院小结</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="stat-number">10</div>
+                <div class="stat-label">住院天数</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">6</div>
+                <div class="stat-label">诊断数量</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">2</div>
+                <div class="stat-label">手术操作</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">95%</div>
+                <div class="stat-label">AI置信度</div>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left: Source Data -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 原始医疗记录</h2>
+                    <span class="ai-badge">📊 数据源</span>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">患者姓名</div>
+                        <div class="info-value">张**</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">性别/年龄</div>
+                        <div class="info-value">男 / 65岁</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">住院号</div>
+                        <div class="info-value">20240115001</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">科室</div>
+                        <div class="info-value">心血管内科</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">入院时间</div>
+                        <div class="info-value">2024-01-10</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">出院时间</div>
+                        <div class="info-value">2024-01-20</div>
+                    </div>
+                </div>
+
+                <div class="section-title">入院诊断</div>
+                <ul class="diagnosis-list">
+                    <li class="diagnosis-item">
+                        <div class="diagnosis-order">1</div>
+                        <div class="diagnosis-text">肾动脉狭窄</div>
+                    </li>
+                    <li class="diagnosis-item">
+                        <div class="diagnosis-order">2</div>
+                        <div class="diagnosis-text">腹腔干动脉狭窄</div>
+                    </li>
+                    <li class="diagnosis-item">
+                        <div class="diagnosis-order">3</div>
+                        <div class="diagnosis-text">高血压病3级（极高危）</div>
+                    </li>
+                    <li class="diagnosis-item">
+                        <div class="diagnosis-order">4</div>
+                        <div class="diagnosis-text">2型糖尿病</div>
+                    </li>
+                </ul>
+
+                <div class="section-title">诊疗经过摘要</div>
+                <div class="record-content">
+                    患者因"发现血压升高10年，间歇性头晕2年"入院。完善肾动脉CTA检查示：右侧肾动脉起始段狭窄约75%，腹腔干动脉起始段狭窄约60%。于2024-01-15在局麻下行肾动脉支架植入术+腹腔干动脉球囊扩张术。术后给予抗血小板、调脂、降压等对症治疗。患者恢复良好，头晕症状明显改善，血压控制在130/80mmHg左右。
+                </div>
+
+                <div class="section-title">手术记录</div>
+                <div class="record-content">
+                    <strong>手术名称：</strong>肾动脉支架植入术 + 腹腔干动脉球囊扩张术<br>
+                    <strong>手术日期：</strong>2024-01-15<br>
+                    <strong>手术方式：</strong>经皮穿刺股动脉介入治疗<br>
+                    <strong>手术结果：</strong>成功，支架贴壁良好，血流通畅
+                </div>
+
+                <div class="section-title">重要检查结果</div>
+                <div class="record-content">
+                    <strong>血常规：</strong>Hb 95g/L↓<br>
+                    <strong>生化：</strong>Cr 98μmol/L，GLU 7.2mmol/L↑<br>
+                    <strong>心脏超声：</strong>左室肥厚，EF 60%<br>
+                    <strong>肾动脉CTA：</strong>右侧肾动脉狭窄75%，腹腔干动脉狭窄60%
+                </div>
+
+                <div class="section-title">用药情况</div>
+                <div class="record-content">
+                    阿司匹林 100mg qd<br>
+                    氯吡格雷 75mg qd<br>
+                    阿托伐他汀 20mg qn<br>
+                    硝苯地平控释片 30mg qd<br>
+                    二甲双胍 0.5g tid
+                </div>
+            </div>
+
+            <!-- Right: Generated Discharge Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📄 AI生成的出院记录</h2>
+                    <span class="ai-badge">🤖 AI生成</span>
+                </div>
+
+                <div class="progress-indicator" id="progressIndicator" style="display: none;">
+                    <span class="progress-icon">✅</span>
+                    <span class="progress-text">AI已完成出院记录生成</span>
+                </div>
+
+                <div class="section-title">基本信息</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">姓名</div>
+                        <div class="info-value" id="gen-name">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">性别/年龄</div>
+                        <div class="info-value" id="gen-gender-age">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">住院号</div>
+                        <div class="info-value" id="gen-id">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">科室</div>
+                        <div class="info-value" id="gen-dept">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">入院日期</div>
+                        <div class="info-value" id="gen-admit-date">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">出院日期</div>
+                        <div class="info-value" id="gen-discharge-date">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">住院天数</div>
+                        <div class="info-value" id="gen-days">-</div>
+                    </div>
+                </div>
+
+                <div class="section-title">入院情况</div>
+                <div class="record-section">
+                    <div class="record-label">住院简要病史</div>
+                    <textarea class="editable-area" id="gen-history" placeholder="等待生成..." style="min-height: 120px;"></textarea>
+                </div>
+
+                <div class="section-title">辅助检查</div>
+                <textarea class="editable-area" id="gen-labs" placeholder="等待生成..." style="min-height: 100px;"></textarea>
+
+                <div class="section-title">入院诊断</div>
+                <ul class="diagnosis-list" id="gen-admission-diagnosis">
+                    <li class="diagnosis-item" style="color: #999; font-style: italic;">等待生成...</li>
+                </ul>
+
+                <div class="section-title">诊疗经过</div>
+                <textarea class="editable-area" id="gen-course" style="min-height: 120px;" placeholder="等待生成..."></textarea>
+
+                <div class="section-title">出院诊断</div>
+                <textarea class="editable-area" id="gen-discharge-diagnosis" style="min-height: 100px;" placeholder="等待生成..."></textarea>
+
+                <div class="section-title">出院情况</div>
+                <div class="record-section">
+                    <div class="record-label">出院时症状与体征</div>
+                    <textarea class="editable-area" id="gen-condition" placeholder="等待生成..."></textarea>
+                </div>
+
+                <div class="section-title">出院医嘱</div>
+                <textarea class="editable-area" id="gen-advice" style="min-height: 120px;" placeholder="等待生成..."></textarea>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="generateDischargeSummary()">
+                        🤖 AI生成出院记录
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearGenerated()">
+                        🗑️ 清空
+                    </button>
+                    <button class="btn btn-success" onclick="exportDocument()">
+                        📥 导出文档
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <div style="font-size: 16px; color: #333; margin-bottom: 8px;">AI正在分析医疗记录...</div>
+            <div style="font-size: 13px; color: #999;">预计需要 3-5 秒</div>
+        </div>
+    </div>
+
+    <script>
+        function generateDischargeSummary() {
+            // Show loading
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            // Simulate AI processing
+            setTimeout(() => {
+                // Fill in basic info
+                document.getElementById('gen-name').textContent = '张**';
+                document.getElementById('gen-gender-age').textContent = '男 / 65岁';
+                document.getElementById('gen-id').textContent = '20240115001';
+                document.getElementById('gen-dept').textContent = '心血管内科';
+                document.getElementById('gen-admit-date').textContent = '2024-01-10';
+                document.getElementById('gen-discharge-date').textContent = '2024-01-20';
+                document.getElementById('gen-days').textContent = '10天';
+
+                // Fill in admission situation
+                document.getElementById('gen-history').value = `住院天数：10天\n患者因"发现血压升高10年，间歇性头晕2年"于2024-01-10入院。平素健康状况一般；有高血压病史10年，最高达180/110mmHg，间断服用降压药物，血压控制不佳。有糖尿病史5年，规律服药。否认冠心病、脑卒中等病史。无药物过敏史。\n查体：T 36.5℃，P 78次/分，R 18次/分，BP 180/110mmHg。神志清楚，查体合作。双肺呼吸音清，未闻及干湿啰音。心率78次/分，律齐，各瓣膜听诊区未闻及病理性杂音。腹软，无压痛，肝脾肋下未触及。双下肢无水肿。`;
+
+                document.getElementById('gen-labs').value = `2024-01-10 血常规检验报告：Hb 95g/L ↓，RBC 3.8×10¹²/L ↓；\n生化检验报告：Cr 98μmol/L，BUN 6.8mmol/L，GLU 7.2mmol/L ↑，TC 5.8mmol/L ↑，LDL-C 3.6mmol/L ↑；\n心脏超声：左室肥厚，EF 60%；\n肾动脉CTA：右侧肾动脉起始段狭窄约75%，腹腔干动脉起始段狭窄约60%；\n血管超声：双侧颈动脉、下肢动脉粥样斑块形成。`;
+
+                // Fill in admission diagnosis
+                const admissionDiagnosis = [
+                    '肾动脉狭窄',
+                    '腹腔干动脉狭窄',
+                    '高血压病3级（极高危）',
+                    '2型糖尿病'
+                ];
+                renderDiagnosisList('gen-admission-diagnosis', admissionDiagnosis);
+
+                // Fill in clinical course
+                document.getElementById('gen-course').value = `入院后完善相关检查，给予积极改善循环，营养神经，冠心病二级预防（阿司匹林、氯吡格雷），调脂稳定斑块（阿托伐他汀），降压（硝苯地平控释片），降血糖（二甲双胍），纠正贫血等治疗。于2024-01-15在局麻下行肾动脉支架植入术+腹腔干动脉球囊扩张术，手术顺利。术后继续抗血小板聚集、调脂、降压、降糖等对症治疗。患者术后恢复良好，头晕症状明显改善，血压控制在130/80mmHg左右。`;
+
+                // Fill in discharge diagnosis
+                document.getElementById('gen-discharge-diagnosis').value = `1.肾动脉狭窄（支架植入术后）\n2.腹腔干动脉狭窄（球囊扩张术后）\n3.高血压病3级（极高危）\n4.2型糖尿病\n5.动脉粥样硬化\n6.轻度贫血`;
+
+                // Fill in discharge condition
+                document.getElementById('gen-condition').value = `仍有头晕，较前明显改善。\n出院时症状与体征：血压控制在130/80mmHg左右，心肺腹查体未见明显异常，双下肢无水肿。`;
+
+                // Fill in discharge advice
+                document.getElementById('gen-advice').value = `1. 规律服药：\n   - 阿司匹林 100mg 每日一次\n   - 氯吡格雷 75mg 每日一次\n   - 阿托伐他汀 20mg 每晚一次\n   - 硝苯地平控释片 30mg 每日一次\n   - 二甲双胍 0.5g 每日三次\n\n2. 生活方式：\n   - 低盐低脂饮食，每日食盐<6g\n   - 适量运动，避免剧烈活动\n   - 戒烟限酒\n   - 保持情绪稳定\n\n3. 监测指标：\n   - 每日监测血压，目标<140/90mmHg\n   - 定期监测血糖\n   - 注意有无头晕、胸闷等不适\n\n4. 复诊安排：\n   - 1个月后门诊复查\n   - 复查项目：血常规、肾功能、血脂、血糖\n   - 如有不适及时就诊`;
+
+                // Hide loading and show progress
+                document.getElementById('loadingOverlay').classList.remove('active');
+                document.getElementById('progressIndicator').style.display = 'flex';
+
+                // Add highlight effect
+                document.querySelectorAll('.editable-area').forEach(el => {
+                    el.classList.add('highlight-new');
+                    setTimeout(() => el.classList.remove('highlight-new'), 2000);
+                });
+            }, 3000);
+        }
+
+        function renderDiagnosisList(elementId, diagnoses) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = diagnoses.map((diag, index) => `
+                <li class="diagnosis-item">
+                    <div class="diagnosis-order">${index + 1}</div>
+                    <div class="diagnosis-text">${diag}</div>
+                </li>
+            `).join('');
+        }
+
+        function clearGenerated() {
+            // Clear all generated content
+            document.getElementById('gen-name').textContent = '-';
+            document.getElementById('gen-gender-age').textContent = '-';
+            document.getElementById('gen-id').textContent = '-';
+            document.getElementById('gen-dept').textContent = '-';
+            document.getElementById('gen-admit-date').textContent = '-';
+            document.getElementById('gen-discharge-date').textContent = '-';
+            document.getElementById('gen-days').textContent = '-';
+
+            document.getElementById('gen-history').value = '';
+            document.getElementById('gen-labs').value = '';
+            document.getElementById('gen-course').value = '';
+            document.getElementById('gen-discharge-diagnosis').value = '';
+            document.getElementById('gen-condition').value = '';
+            document.getElementById('gen-advice').value = '';
+
+            document.getElementById('progressIndicator').style.display = 'none';
+        }
+
+        function exportDocument() {
+            alert('导出功能演示\\n\\n在实际系统中，这里会：\\n1. 生成标准格式的Word/PDF文档\\n2. 包含医院抬头和印章\\n3. 自动保存到病历系统\\n4. 提供下载链接');
+        }
+    </script>
+</body>
+</html>

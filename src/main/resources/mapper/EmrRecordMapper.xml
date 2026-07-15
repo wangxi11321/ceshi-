@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.EmrRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="EmrRecordResultMap" type="com.medical.record.entity.EmrRecord">
+        <id column="SYXH" property="syxh" />
+        <result column="HZXM" property="hzxm" />
+        <result column="MBKMC" property="mbkmc" />
+        <result column="WJJGMC" property="wjjgmc" />
+        <result column="WBNR" property="wbnr" />
+    </resultMap>
+
+    <!-- 根据患者ID列表查询电子病历记录 - SQL Server版本 -->
+    <select id="selectEmrRecordsByPatIdList" resultMap="EmrRecordResultMap" databaseId="sqlserver">
+        select sy.SYXH  ,sy.HZXM  , MBKMC, b.WJJGMC   ,b.WBNR
+        from CISDB.dbo.CPOE_BRSYK sy(nolock)
+        inner join CISDB.dbo.EMR_CPOE_BLJLK a(nolock) on sy.EMRXH = a.EMRXH
+        inner join CISDB_DATA.dbo.EMR_CPOE_BLWJJGNRK b(nolock) on a.EMRXH = b.EMRXH and a.XH = b.BLXH
+        where(MBKMC like '%入院记录%' or  MBKMC like '%出院记录%' or MBKMC like '%手术记录%' or MBKMC like '%死亡记录%'
+        or MBKMC like '%剖宫产记录单%' or MBKMC like '%阴道分娩记录单%' or MBKMC like '%日间手术24小时入出院记录%' or MBKMC like '%24小时内入院死亡记录%' )
+        AND sy.SYXH IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- 根据患者ID列表查询电子病历记录 - H2版本 -->
+    <select id="selectEmrRecordsByPatIdList" resultMap="EmrRecordResultMap" databaseId="h2">
+        select sy.SYXH  ,sy.HZXM  , MBKMC, b.WJJGMC   ,b.WBNR
+        from "CISDB_dbo".CPOE_BRSYK sy
+        inner join "CISDB_dbo".EMR_CPOE_BLJLK a on sy.EMRXH = a.EMRXH
+        inner join "CISDB_DATA_dbo".EMR_CPOE_BLWJJGNRK b on a.EMRXH = b.EMRXH and a.XH = b.BLXH
+        where(MBKMC like '%入院记录%' or  MBKMC like '%出院记录%' or MBKMC like '%手术记录%' or MBKMC like '%死亡记录%'
+        or MBKMC like '%剖宫产记录单%' or MBKMC like '%阴道分娩记录单%' or MBKMC like '%日间手术24小时入出院记录%' or MBKMC like '%24小时内入院死亡记录%' )
+        AND sy.SYXH IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- 根据患者ID列表查询转入、转出和有创操作诊疗记录 - SQL Server版本 -->
+    <select id="selectTransferAndInvasiveRecordsByPatIdList" resultMap="EmrRecordResultMap" databaseId="sqlserver">
+        select sy.SYXH ,sy.HZXM , MBKMC, b.WJJGMC  ,b.WBNR
+        from CISDB.dbo.CPOE_BRSYK sy(nolock)
+        inner join CISDB.dbo.EMR_CPOE_BLBCJLK a(nolock) on sy.EMRXH = a.EMRXH
+        inner join CISDB_DATA.dbo.EMR_CPOE_BLWJJGNRK b(nolock) on a.EMRXH = b.EMRXH and a.XH = b.BLXH
+        WHERE sy.SYXH IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        and (MBKMC like '%转入记录%' or  MBKMC like '%转出记录%' or MBKMC like '%有创操作诊疗记录%' 
+        or MBKMC like '%危急值记录%' or MBKMC like '%主任医师查房记录%' or MBKMC like '%副主任医师查房记录%')
+    </select>
+
+    <!-- 根据患者ID列表查询转入、转出和有创操作诊疗记录 - H2版本 -->
+    <select id="selectTransferAndInvasiveRecordsByPatIdList" resultMap="EmrRecordResultMap" databaseId="h2">
+        select sy.SYXH ,sy.HZXM , MBKMC, b.WJJGMC  ,b.WBNR
+        from "CISDB_dbo".CPOE_BRSYK sy
+        inner join "CISDB_dbo".EMR_CPOE_BLBCJLK a on sy.EMRXH = a.EMRXH
+        inner join "CISDB_DATA_dbo".EMR_CPOE_BLWJJGNRK b on a.EMRXH = b.EMRXH and a.XH = b.BLXH
+        WHERE sy.SYXH IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        and (MBKMC like '%转入记录%' or  MBKMC like '%转出记录%' or MBKMC like '%有创操作诊疗记录%' 
+        or MBKMC like '%危急值记录%' or MBKMC like '%主任医师查房记录%' or MBKMC like '%副主任医师查房记录%')
+    </select>
+
+</mapper>

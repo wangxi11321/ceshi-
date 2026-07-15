@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.UncategorizedSurgeriesMapper">
+
+    <resultMap id="UncategorizedSurgeriesResultMap"
+        type="com.medical.record.entity.UncategorizedSurgeries">
+        <id column="syxh" property="syxh" />
+        <id column="blh" property="blh" />
+        <id column="ssdm" property="ssdm" />
+        <id column="ssmc" property="ssmc" />
+        <id column="memo" property="memo" />
+        <id column="djrq" property="djrq" />
+        <id column="mzmc" property="mzmc" />
+        <id column="djmc" property="djmc" />
+    </resultMap>
+    <!-- SQL Server版本 -->
+    <select id="getUncategorizedSurgeries" resultMap="UncategorizedSurgeriesResultMap" databaseId="sqlserver">
+
+        SELECT a.syxh,max(a.blh) blh,a.ssdm
+        ,max(a.ssmc) ssmc ,max(b.memo) memo ,a.djrq,max(a.mzmc) mzmc,max(b.djmc) djmc FROM
+        SS_SSDJK a (NOLOCK)
+        LEFT JOIN SS_SSMZK b (NOLOCK)  ON a.ssdm = b.id  WHERE a.syxh IN
+        <foreach item="item" collection="syxhList" open="(" separator="," close=")"> 
+            #{item}
+        </foreach>
+        group by a.syxh,a.ssdm,a.djrq
+    </select>
+
+    <!-- H2版本 -->
+    <select id="getUncategorizedSurgeries" resultMap="UncategorizedSurgeriesResultMap" databaseId="h2"> 
+        SELECT a.syxh, a.blh, a.ssdm,
+        a.ssmc, b.memo, a.djrq, a.mzmc, b.djmc 
+        FROM "CISDB_dbo".SS_SSDJK a
+        LEFT JOIN "CISDB_dbo".SS_SSMZK b ON a.ssdm = b.id 
+        WHERE a.syxh IN
+        <foreach item="item" collection="syxhList" open="(" separator="," close=")"> 
+            #{item}
+        </foreach>
+    </select>
+
+</mapper>

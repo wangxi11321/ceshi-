@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.BaIdMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaIdResultMap" type="com.medical.record.entity.BaId">
+        <id column="syxh" property="syxh" />
+        <result column="blh" property="blh" />
+    </resultMap>
+
+    <!-- SQL Server版本 - 使用病案系统的vw_icde_yy视图 -->
+    <select id="selectBaIdByTimeRange" resultMap="BaIdResultMap" databaseId="sqlserver">
+        SELECT
+        patid AS syxh,
+        PatNo AS blh
+        FROM [u_medcardV10].[dbo].[vw_icde_yy] (nolock)
+        WHERE outdate &gt;=#{startTime}
+        AND outdate &lt;= #{endTime}
+        AND  IsRegist=1
+    </select>
+
+    <!-- H2版本 - 使用CISDB_dbo.CPOE_BRSYK表(入院登记表) -->
+    <select id="selectBaIdByTimeRange" resultMap="BaIdResultMap" databaseId="h2">
+        SELECT
+        SYXH AS syxh,
+        BLH AS blh
+        FROM "CISDB_dbo".CPOE_BRSYK
+        WHERE CYRQ &gt;= #{startTime}
+        AND CYRQ &lt;= #{endTime}
+        AND KSMC IS NOT NULL
+    </select>
+</mapper>

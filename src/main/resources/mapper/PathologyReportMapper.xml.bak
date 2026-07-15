@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.PathologyReportMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="PathologyReportResultMap" type="com.medical.record.entity.RisResults">
+        <id column="patId" property="patId" />
+        <result column="itemName" property="itemName" />
+        <result column="itemResult" property="itemResult" />
+    </resultMap>
+
+    <!-- 根据患者ID列表查询病理报告 - SQL Server版本 -->
+    <select id="selectPathologyReportsByPatIdList" resultMap="PathologyReportResultMap" databaseId="sqlserver">
+        SELECT 
+            a.cureNo patId, 
+            b.InstName itemName, 
+            c.ItemResult itemResult
+        FROM dbo.RIS_List a(nolock)
+        INNER JOIN dbo.Instrument b(nolock) ON a.ReportID = b.InstID
+        INNER JOIN dbo.RIS_Result c(nolock) ON a.ApplyNo = c.ApplyNo AND c.ItemCode = 'JCJL'
+        WHERE a.DeleteFlag &lt;&gt; '1'
+        AND InstName LIKE '%病理%' 
+        AND a.Status &gt; '50'
+        AND a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- 根据患者ID列表查询病理报告 - H2版本 -->
+    <select id="selectPathologyReportsByPatIdList" resultMap="PathologyReportResultMap" databaseId="h2">
+        SELECT 
+            a.cureNo patId, 
+            b.InstName itemName, 
+            c.ItemResult itemResult
+        FROM dbo.RIS_List a
+        INNER JOIN dbo.Instrument b ON a.ReportID = b.InstID
+        INNER JOIN dbo.RIS_Result c ON a.ApplyNo = c.ApplyNo AND c.ItemCode = 'JCJL'
+        WHERE a.DeleteFlag &lt;&gt; '1'
+        AND InstName LIKE '%病理%' 
+        AND a.Status &gt; '50'
+        AND a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+</mapper>

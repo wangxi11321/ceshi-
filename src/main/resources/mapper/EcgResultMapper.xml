@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.EcgResultMapper">
+
+    <resultMap id="BaseResultMap" type="com.medical.record.entity.EcgResult">
+        <result column="caseno" property="syxh" />
+        <result column="reportname" property="reportName" />
+        <result column="ApplyDate" property="applyDate" />
+        <result column="RepDiagnose" property="diagnosticResult" />
+    </resultMap>
+
+
+    <select id="selectEcgResultsByPatIdList" resultMap="BaseResultMap">
+        SELECT
+               a.caseno ,
+               a.reportname ,
+               a.ApplyDate,
+               a.RepDiagnose
+        FROM ViewReportwzh (nolock) a
+
+        WHERE a.caseno IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+</mapper>

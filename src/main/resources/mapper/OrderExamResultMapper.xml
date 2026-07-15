@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.OrderExamResultMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="OrderExamResultMap" type="com.medical.record.entity.OrderExamResult">
+        <result column="syxh" property="syxh"/>
+        <result column="repno" property="repno"/>
+        <result column="replbmc" property="replbmc"/>
+        <result column="reprq" property="reprq"/>
+        <result column="xmdm" property="xmdm"/>
+        <result column="xmmc" property="xmmc"/>
+        <result column="xmjg" property="xmjg"/>
+        <result column="xmdw" property="xmdw"/>
+        <result column="jgckz" property="jgckz"/>
+        <result column="gdbz" property="gdbz"/>
+    </resultMap>
+
+    <!-- SQL Server版本 -->
+    <select id="selectOrderExamResultsBySyxhList" resultMap="OrderExamResultMap" databaseId="sqlserver">
+        SELECT
+            a.syxh,
+            b.repno,
+            b.replbmc,
+            b.reprq,
+            c.xmdm,
+            c.xmmc,
+            c.xmjg,
+            c.xmdw,
+            c.jgckz,
+            c.gdbz
+        FROM ZY_BRSYK a WITH(NOLOCK)
+        LEFT JOIN VW_YS_REPORT b WITH(NOLOCK) ON a.syxh = b.syxh
+        LEFT JOIN VW_SF_YJJGK c WITH(NOLOCK) ON b.repno = c.applyno
+        LEFT JOIN SF_YS_REPORT_CLASS d WITH(NOLOCK) ON b.replb = d.id
+        WHERE d.type = 'LIS'
+        AND a.syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+    </select>
+
+    <!-- H2版本（兼容本地开发/测试） -->
+    <select id="selectOrderExamResultsBySyxhList" resultMap="OrderExamResultMap" databaseId="h2">
+        SELECT
+            a.syxh,
+            b.repno,
+            b.replbmc,
+            b.reprq,
+            c.xmdm,
+            c.xmmc,
+            c.xmjg,
+            c.xmdw,
+            c.jgckz,
+            c.gdbz
+        FROM ZY_BRSYK a
+        LEFT JOIN VW_YS_REPORT b ON a.syxh = b.syxh
+        LEFT JOIN VW_SF_YJJGK c ON b.repno = c.applyno
+        LEFT JOIN SF_YS_REPORT_CLASS d ON b.replb = d.id
+        WHERE d.type = 'LIS'
+        AND a.syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+    </select>
+
+</mapper>

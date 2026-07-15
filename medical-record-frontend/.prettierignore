@@ -1,0 +1,33 @@
+# 依赖目录
+node_modules/
+dist/
+build/
+
+# 日志文件
+*.log
+
+# 锁定文件
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# 生成的文件
+coverage/
+storybook-static/
+
+# 静态资源
+public/
+*.min.js
+*.min.css
+
+# 配置文件
+.eslintrc.cjs
+.prettierrc
+
+# IDE
+.vscode/
+.idea/
+
+# 操作系统
+.DS_Store
+Thumbs.db

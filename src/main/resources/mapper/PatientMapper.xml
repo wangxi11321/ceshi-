@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.PatientMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="PatientResultMap" type="com.medical.record.entity.Patients">
+        <id column="SYXH" property="syxh" />
+        <result column="BLH" property="blh" />
+        <result column="SEX" property="sex" />
+        <result column="BIRTH" property="birth" />
+        <result column="XSNL" property="xsnl" />
+        <result column="ryksmc" property="ryksmc" />
+        <result column="cyksmc" property="cyksmc" />
+        <result column="BQDM" property="bqdm" />
+        <result column="RYRQ" property="ryrq" />
+        <result column="CYRQ" property="cyrq" />
+        <result column="bqmc" property="bqmc" />
+        <result column="ysdm" property="ysdm" />
+
+<!--        <result column="HZXM" property="hzxm" />-->
+    </resultMap>
+
+    <!-- 根据患者ID列表查询患者信息 - SQL Server版本 -->
+    <select id="selectPatientsByPatIdList" resultMap="PatientResultMap" databaseId="sqlserver">
+        SELECT DISTINCT
+            sy.SYXH, sy.BLH, sy.HZXM, sy.SEX, sy.BIRTH, sy.XSNL, ks.NAME AS ryksmc,
+            sy.KSMC AS cyksmc, sy.BQDM,sy.BQMC AS bqmc, sy.YSDM AS ysdm, sy.RYRQ, sy.CYRQ
+        FROM CISDB.dbo.CPOE_BRSYK sy(nolock)
+        INNER JOIN CISDB.dbo.EMR_SYS_KSBMK ks(nolock) ON sy.RYKSDM = ks.ID
+        WHERE sy.SYXH IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- 根据患者ID列表查询患者信息 - H2版本 -->
+    <select id="selectPatientsByPatIdList" resultMap="PatientResultMap" databaseId="h2">
+        SELECT DISTINCT
+            sy.SYXH, sy.BLH, sy.HZXM, sy.SEX, sy.BIRTH, sy.XSNL, ks.NAME AS ryksmc,
+            sy.KSMC AS cyksmc, sy.BQDM, sy.RYRQ, sy.CYRQ
+        FROM "CISDB_dbo".CPOE_BRSYK sy
+        INNER JOIN "CISDB_dbo".EMR_SYS_KSBMK ks ON sy.RYKSDM = ks.ID
+        WHERE sy.SYXH IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+    <!-- 查询所有患者信息 - SQL Server版本 -->
+    <select id="selectAllPatients" resultMap="PatientResultMap" databaseId="sqlserver">
+        SELECT DISTINCT
+            sy.SYXH, sy.BLH, sy.HZXM, sy.SEX, sy.BIRTH, sy.XSNL, ks.NAME AS ryksmc,
+            sy.KSMC AS cyksmc, sy.BQDM,sy.BQMC AS bqmc, sy.YSDM AS ysdm, sy.RYRQ, sy.CYRQ
+        FROM CISDB.dbo.CPOE_BRSYK sy(nolock)
+        INNER JOIN CISDB.dbo.EMR_SYS_KSBMK ks(nolock) ON sy.RYKSDM = ks.ID
+        ORDER BY sy.RYRQ DESC
+    </select>
+
+    <!-- 查询所有患者信息 - H2版本 -->
+    <select id="selectAllPatients" resultMap="PatientResultMap" databaseId="h2">
+        SELECT DISTINCT
+            sy.SYXH, sy.BLH, sy.HZXM, sy.SEX, sy.BIRTH, sy.XSNL, ks.NAME AS ryksmc,
+            sy.KSMC AS cyksmc, sy.BQDM, sy.RYRQ, sy.CYRQ
+        FROM "CISDB_dbo".CPOE_BRSYK sy
+        INNER JOIN "CISDB_dbo".EMR_SYS_KSBMK ks ON sy.RYKSDM = ks.ID
+        ORDER BY sy.RYRQ DESC
+    </select>
+
+    <!-- 多条件查询患者信息（支持分页）- SQL Server版本 -->
+    <select id="selectPatientsByParams" resultMap="PatientResultMap" databaseId="sqlserver">
+        SELECT DISTINCT
+            sy.SYXH, sy.BLH, sy.HZXM, sy.SEX, sy.BIRTH, sy.XSNL, ks.NAME AS ryksmc,
+            sy.KSMC AS cyksmc, sy.BQDM,sy.BQMC AS bqmc, sy.YSDM AS ysdm, sy.RYRQ, sy.CYRQ
+        FROM CISDB.dbo.CPOE_BRSYK sy(nolock)
+        INNER JOIN CISDB.dbo.EMR_SYS_KSBMK ks(nolock) ON sy.RYKSDM = ks.ID
+        <where>
+            <if test="params.syxh != null and params.syxh != ''">
+                AND sy.SYXH = #{params.syxh}
+            </if>
+            <if test="params.blh != null and params.blh != ''">
+                AND sy.BLH = #{params.blh}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND sy.HZXM LIKE CONCAT('%', #{params.name}, '%')
+            </if>
+            <if test="params.department != null and params.department != ''">
+                AND sy.KSMC LIKE CONCAT('%', #{params.department}, '%')
+            </if>
+            AND CONVERT(VARCHAR(8), sy.RYRQ, 112)
+        BETWEEN
+            CONVERT(VARCHAR(8), DATEADD(MONTH, -6, GETDATE()), 112)
+            AND
+            CONVERT(VARCHAR(8), GETDATE(), 112)
+        </where>
+        ORDER BY sy.CYRQ DESC
+        OFFSET #{pageSize} * (#{pageNum} - 1) ROWS
+        FETCH NEXT #{pageSize} ROWS ONLY
+    </select>
+
+    <!-- 多条件查询患者信息（支持分页）- H2版本 -->
+    <select id="selectPatientsByParams" resultMap="PatientResultMap" databaseId="h2">
+        SELECT DISTINCT
+            sy.SYXH, sy.BLH, sy.HZXM, sy.SEX, sy.BIRTH, sy.XSNL, ks.NAME AS ryksmc,
+            sy.KSMC AS cyksmc, sy.BQDM, sy.RYRQ, sy.CYRQ
+        FROM "CISDB_dbo".CPOE_BRSYK sy
+        INNER JOIN "CISDB_dbo".EMR_SYS_KSBMK ks ON sy.RYKSDM = ks.ID
+        <where>
+            <if test="params.syxh != null and params.syxh != ''">
+                AND sy.SYXH = #{params.syxh}
+            </if>
+            <if test="params.blh != null and params.blh != ''">
+                AND sy.BLH = #{params.blh}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND sy.HZXM LIKE CONCAT('%', #{params.name}, '%')
+            </if>
+            <if test="params.department != null and params.department != ''">
+                AND sy.KSMC LIKE CONCAT('%', #{params.department}, '%')
+            </if>
+            AND FORMATDATETIME(sy.RYRQ, 'yyyyMMdd')
+        BETWEEN
+            FORMATDATETIME(DATEADD('MONTH', -6, CURRENT_TIMESTAMP), 'yyyyMMdd')
+            AND
+            FORMATDATETIME(CURRENT_TIMESTAMP, 'yyyyMMdd')
+        </where>
+        ORDER BY sy.CYRQ DESC
+        LIMIT #{pageSize} OFFSET #{pageSize} * (#{pageNum} - 1)
+    </select>
+
+    <!-- 多条件查询患者总数 - SQL Server版本 -->
+    <select id="countPatientsByParams" resultType="int" databaseId="sqlserver">
+        SELECT COUNT(DISTINCT sy.SYXH)
+        FROM CISDB.dbo.CPOE_BRSYK sy(nolock)
+        INNER JOIN CISDB.dbo.EMR_SYS_KSBMK ks(nolock) ON sy.RYKSDM = ks.ID
+        <where>
+            <if test="params.syxh != null and params.syxh != ''">
+                AND sy.SYXH = #{params.syxh}
+            </if>
+            <if test="params.blh != null and params.blh != ''">
+                AND sy.BLH = #{params.blh}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND sy.HZXM LIKE CONCAT('%', #{params.name}, '%')
+            </if>
+            <if test="params.department != null and params.department != ''">
+                AND sy.KSMC LIKE CONCAT('%', #{params.department}, '%')
+            </if>
+            AND CONVERT(VARCHAR(8), sy.RYRQ, 112)
+        BETWEEN
+            CONVERT(VARCHAR(8), DATEADD(MONTH, -6, GETDATE()), 112)
+            AND
+            CONVERT(VARCHAR(8), GETDATE(), 112)
+        </where>
+    </select>
+
+    <!-- 多条件查询患者总数 - H2版本 -->
+    <select id="countPatientsByParams" resultType="int" databaseId="h2">
+        SELECT COUNT(DISTINCT sy.SYXH)
+        FROM "CISDB_dbo".CPOE_BRSYK sy
+        INNER JOIN "CISDB_dbo".EMR_SYS_KSBMK ks ON sy.RYKSDM = ks.ID
+        <where>
+            <if test="params.syxh != null and params.syxh != ''">
+                AND sy.SYXH = #{params.syxh}
+            </if>
+            <if test="params.blh != null and params.blh != ''">
+                AND sy.BLH = #{params.blh}
+            </if>
+            <if test="params.name != null and params.name != ''">
+                AND sy.HZXM LIKE CONCAT('%', #{params.name}, '%')
+            </if>
+            <if test="params.department != null and params.department != ''">
+                AND sy.KSMC LIKE CONCAT('%', #{params.department}, '%')
+            </if>
+            AND FORMATDATETIME(sy.RYRQ, 'yyyyMMdd')
+        BETWEEN
+            FORMATDATETIME(DATEADD('MONTH', -6, CURRENT_TIMESTAMP), 'yyyyMMdd')
+            AND
+            FORMATDATETIME(CURRENT_TIMESTAMP, 'yyyyMMdd')
+        </where>
+    </select>
+
+</mapper>

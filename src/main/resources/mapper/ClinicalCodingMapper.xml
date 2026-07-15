@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.ClinicalCodingMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ClinicalCodingResultMap" type="com.medical.record.entity.ClinicalCoding">
+        <id column="syxh" property="syxh" />
+        <result column="blh" property="blh" />
+        <result column="hzxm" property="hzxm" />
+        <result column="zdlx" property="zdlx" />
+        <result column="zddm" property="zddm" />
+        <result column="zdmc" property="zdmc" />
+        <result column="ryrq" property="ryrq" />
+        <result column="cyrq" property="cyrq" />
+    </resultMap>
+
+    <!-- 根据患者ID列表查询临床编码信息 -->
+    <select id="selectClinicalCodingByPatIdList" resultMap="ClinicalCodingResultMap">
+        SELECT
+        a.syxh,
+        a.blh,
+        a.hzxm,
+        b.zdlx,
+        b.zddm,
+        b.zdmc,
+        a.ryrq,
+        a.cyrq
+        FROM VW_BRSYK a (nolock)
+        LEFT JOIN VW_BRZDQK b(nolock) ON a.syxh = b.syxh
+        WHERE
+        a.syxh IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND b.zdlb = 2
+        AND a.brzt IN ('2','3','8')
+        AND a.brzt = 3
+    </select>
+
+</mapper>

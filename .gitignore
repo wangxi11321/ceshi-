@@ -1,0 +1,61 @@
+# IDE
+.idea/
+.vscode/
+.workbuddy/
+
+# Build outputs
+target/
+dist/
+dist-ssr/
+*.class
+*.jar
+*.war
+
+# Logs (keep logs directory structure but ignore log files)
+logs/*.log
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Sensitive information (if any)
+*.env
+*.key
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Frontend build
+*.local
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Large JSON files
+*.json
+!package.json
+!tsconfig.json
+!tsconfig.node.json
+!vite.config.ts
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bz2
+*.7z
+*.rar
+
+# Package directories
+offline-package/
+prod-package/

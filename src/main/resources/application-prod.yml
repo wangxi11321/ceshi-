@@ -1,0 +1,232 @@
+# =============================================================================
+# 生产环境配置 (application-prod.yml)
+# 用途：正式生产部署
+# 特点：数据库数据源、启用连接池、启用定时任务、INFO日志、Python启用重试
+# 启动命令：java -jar medical-record.jar --spring.profiles.active=prod
+# =============================================================================
+
+---
+# 服务器配置
+server:
+  port: 9200
+
+---
+# 数据源配置（生产环境启用连接池，优化性能）
+spring:
+  datasource:
+    dynamic:
+      enabled: true
+      mp:
+        schema: false
+      primary: mainDb
+      datasource:
+        mainDb:
+          url: jdbc:sqlserver://172.16.10.212:1533;databaseName=CISDB;encrypt=false;
+          username: cissa
+          password: Winning@123
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+        aiDb:
+          url: jdbc:sqlserver://172.31.13.49:1433;databaseName=medical_prediction_db;encrypt=false;
+          username: aiicd
+          password: Sql@dmin20251212#@!
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat,slf4j
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+            connect-timeout: 10000
+            socket-timeout: 30000
+        baDb:
+          url: jdbc:sqlserver://172.16.10.17:1433;databaseName=U_MEDCARDV10;encrypt=false;
+          username: sa
+          password: 17931
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;
+        orderDb:
+          url: jdbc:sqlserver://172.16.10.6:1433;databaseName=THIS4;encrypt=false;
+          username: hissa
+          password: Sql@dmin2019#@!
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat,slf4j
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+            connect-timeout: 10000
+            socket-timeout: 30000
+
+        reportDb:
+          url: jdbc:sqlserver://172.16.10.83:1433;databaseName=MIIS6.0;encrypt=false;
+          username: ris
+          password: P@ssw0rd
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+            connect-timeout: 10000
+            socket-timeout: 30000
+        examDb:
+          url: jdbc:sqlserver://172.16.10.108:1433;databaseName=LCIS2015;encrypt=false;
+          username: lis
+          password: 172161180
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+            connect-timeout: 10000
+            socket-timeout: 30000
+        ecgDb:
+          url: jdbc:sqlserver://172.16.10.73:1433;databaseName=NLEMR;encrypt=false;
+          username: wzhcx
+          password: wzhcx@123
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          druid:
+            initial-size: 10
+            min-idle: 10
+            max-active: 50
+            max-wait: 60000
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            validation-query: SELECT 1
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            pool-prepared-statements: true
+            max-pool-prepared-statement-per-connection-size: 20
+            filters: stat
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+            connect-timeout: 10000
+            socket-timeout: 30000
+---
+# Python服务配置（生产环境启用重试）
+python:
+  api:
+    base-url: http://172.30.20.4:20048
+    prediction-path: /clinical-predict
+    timeout: 180000
+    max-retries: 2
+    retry-interval: 2000
+    batch-size: 10
+    include-discharge-diagnosis: true
+    temperature: 0.1
+    max-tokens: 7900
+
+---
+# 患者数据源配置（生产环境使用数据库）
+medical:
+  record:
+    patient:
+      data-source: database
+
+---
+# 定时任务配置（生产环境启用）
+schedule:
+  medical-record:
+    enabled: true
+    cron: "0 00 2 * * ?"
+    days-range: 5
+    batch-size: 10
+    timeout-minutes: 60
+
+---
+# 日志配置（生产环境INFO日志，减少日志量）
+logging:
+  level:
+    com.medical.record: INFO
+    org.springframework.ai: INFO
+    org.springframework: WARN
+    root: WARN
+  file:
+    name: logs/medical-record-system.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 批处理线程池配置
+batch:
+  thread:
+    corePoolSize: 5
+    maxPoolSize: 6
+    queueCapacity: 2000
+    threadNamePrefix: case-coding-
+
+---
+# 历史数据导出配置
+historical:
+  export:
+    # 每个月导出后的暂停时间(秒)
+    pauseSeconds: 60

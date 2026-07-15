@@ -1,0 +1,68 @@
+version: '3.8'
+
+# =============================================================================
+# 医疗记录系统 - 全栈一体化部署配置
+# 包含前端Nginx和后端Spring Boot的单一容器部署
+# =============================================================================
+
+services:
+  medical-record-fullstack:
+    build:
+      context: .
+      dockerfile: Dockerfile.fullstack
+      # 使用BuildKit加速构建
+      additional_contexts:
+        - frontend=./medical-record-frontend
+    
+    image: medical-record-fullstack:1.0.0
+    container_name: medical-record-fullstack
+    
+    ports:
+      # 主端口 - 访问前端应用和API
+      - "${EXTERNAL_PORT:-32001}:80"
+      # 可选：直接访问后端（调试用）
+      - "${SERVER_PORT:-9210}:9210"
+    
+    environment:
+      # JVM内存配置
+      # 根据服务器内存调整，建议分配总内存的70%
+      - JAVA_OPTS=-XX:MaxRAMPercentage=70.0 -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:MetaspaceSize=512m -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/app/logs/heapdump.hprof
+      
+    
+    volumes:
+      # 日志目录挂载
+      - ./logs:/app/logs
+      # 外部配置文件挂载（可选）
+      - ./config:/app/config
+      # 导出文件目录挂载
+      - ./export:/app/export
+      # Nginx日志
+      - ./logs/nginx:/var/log/nginx
+    
+    restart: always
+    
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          # 根据服务器内存调整，建议比JVM堆内存大2-4G
+          memory: 12G
+        reservations:
+          memory: 4G
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9210/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 5
+    
+    # 网络配置
+    networks:
+      - medical-record-network
+
+# 网络定义
+networks:
+  medical-record-network:
+    driver: bridge

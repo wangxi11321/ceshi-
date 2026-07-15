@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI出院诊断 - 透明化诊断系统</title>
+    <style>
+        :root {
+            --primary-50: #E3F2FD;
+            --primary-100: #BBDEFB;
+            --primary-200: #90CAF9;
+            --primary-300: #64B5F6;
+            --primary-400: #42A5F5;
+            --primary-500: #2196F3;
+            --primary-600: #1E88E5;
+            --primary-700: #1976D2;
+            --primary-800: #1565C0;
+            --primary-900: #0D47A1;
+
+            --teal-500: #14B8A6;
+            --teal-600: #0D9488;
+
+            --success-50: #ECFDF5;
+            --success-100: #D1FAE5;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-50: #FFFBEB;
+            --warning-100: #FEF3C7;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --danger-50: #FEF2F2;
+            --danger-100: #FEE2E2;
+            --danger-500: #EF4444;
+            --danger-600: #DC2626;
+
+            --gray-0: #FFFFFF;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-400: #94A3B8;
+            --gray-500: #64748B;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+
+            --primary-color: var(--primary-600);
+            --primary-dark: var(--primary-800);
+            --secondary-color: var(--teal-500);
+            --success-color: var(--success-500);
+            --warning-color: var(--warning-500);
+            --danger-color: var(--danger-500);
+            --text-primary: var(--gray-800);
+            --text-secondary: var(--gray-500);
+            --text-tertiary: var(--gray-400);
+            --bg-primary: var(--gray-0);
+            --bg-secondary: var(--gray-50);
+            --bg-tertiary: var(--gray-100);
+            --border-color: var(--gray-200);
+
+            --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+            --shadow-focus: 0 0 0 3px rgba(30, 136, 229, 0.15);
+
+            --radius-xs: 6px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
+            --space-10: 40px;
+
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-900) 0%, var(--primary-700) 50%, var(--primary-800) 100%);
+            padding: var(--space-4) var(--space-6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 100;
+            height: 68px;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            position: relative;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--warning-500), var(--warning-600));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 800;
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition-fast);
+        }
+
+        .logo-icon:hover {
+            transform: scale(1.05) rotate(-3deg);
+        }
+
+        .logo-text {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text span {
+            font-weight: 400;
+            opacity: 0.8;
+            margin-left: var(--space-1);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-5);
+            position: relative;
+        }
+
+        .transparency-badge {
+            padding: var(--space-2) var(--space-4);
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .transparency-badge:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-1px);
+        }
+
+        .transparency-badge .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--success-400);
+            border-radius: var(--radius-full);
+            position: relative;
+        }
+
+        .transparency-badge .pulse::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: var(--success-400);
+            border-radius: var(--radius-full);
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        .doctor-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            color: rgba(255,255,255,0.9);
+            padding: var(--space-2) var(--space-3);
+            background: rgba(255,255,255,0.1);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .doctor-info:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .doctor-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .doctor-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+        }
+
+        .doctor-dept {
+            font-size: 11px;
+            opacity: 0.75;
+            color: white;
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 68px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            padding: var(--space-5);
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(180deg, var(--gray-50), var(--bg-primary));
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-3);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .sidebar-title .count {
+            background: var(--primary-100);
+            color: var(--primary-700);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .search-box-wrapper {
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            padding-left: 40px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            transition: all var(--transition-fast);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary-400);
+            box-shadow: var(--shadow-focus);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--space-3);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 16px;
+        }
+
+        .patient-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-3);
+        }
+
+        .patient-item {
+            padding: var(--space-4);
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-2);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .patient-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: transparent;
+            transition: background var(--transition-fast);
+            border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+        }
+
+        .patient-item:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-200);
+            transform: translateX(2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .patient-item.active {
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border-color: var(--primary-200);
+            box-shadow: var(--shadow-md);
+        }
+
+        .patient-item.active::before {
+            background: linear-gradient(180deg, var(--primary-500), var(--primary-600));
+        }
+
+        .patient-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+
+        .patient-status {
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .status-discharging {
+            background: var(--warning-50);
+            color: var(--warning-600);
+            border: 1px solid var(--warning-100);
+        }
+
+        .status-inpatient {
+            background: var(--primary-50);
+            color: var(--primary-600);
+            border: 1px solid var(--primary-100);
+        }
+
+        .patient-id {
+            font-family: 'SF Mono', monospace;
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .patient-tag {
+            padding: 2px 8px;
+            background: var(--gray-100);
+            color: var(--gray-600);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background: var(--bg-secondary);
+            min-width: 0;
+        }
+
+        .content-header {
+            padding: var(--space-2) var(--space-4);
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-xs);
+            flex-shrink: 0;
+        }
+
+        .patient-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .patient-title h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+        }
+
+        .patient-badge {
+            padding: var(--space-2) var(--space-3);
+            background: linear-gradient(135deg, var(--success-50), var(--success-100));
+            color: var(--success-600);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid var(--success-100);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .patient-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--success-500);
+            border-radius: var(--radius-full);
+            animation: pulse-ring 2s infinite;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .btn {
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius-full);
+            transform: translate(-50%, -50%);
+            transition: width var(--transition-slow), height var(--transition-slow);
+        }
+
+        .btn:active::after {
+            width: 200px;
+            height: 200px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            color: white;
+            box-shadow: 0 4px 14px rgba(30, 136, 229, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 136, 229, 0.45);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+            color: var(--text-primary);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--primary-300);
+            background: var(--bg-primary);
+            color: var(--primary-600);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-50);
+            border-color: var(--primary-400);
+            color: var(--primary-700);
+        }
+
+        .content-body {
+            flex: 1;
+            padding: var(--space-2);
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: var(--space-2);
+            align-items: start;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .middle-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-3);
+            box-shadow: var(--shadow-xs);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-5);
+        }
+
+        .card-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .card-icon.primary {
+            background: linear-gradient(135deg, var(--primary-100), var(--primary-50));
+            color: var(--primary-600);
+        }
+
+        .card-icon.success {
+            background: linear-gradient(135deg, var(--success-100), var(--success-50));
+            color: var(--success-600);
+        }
+
+        .card-icon.warning {
+            background: linear-gradient(135deg, var(--warning-100), var(--warning-50));
+            color: var(--warning-600);
+        }
+
+        .card-icon.info {
+            background: linear-gradient(135deg, var(--teal-100), var(--teal-50));
+            color: var(--teal-600);
+        }
+
+        .card-icon.danger {
+            background: linear-gradient(135deg, var(--danger-100), var(--danger-50));
+            color: var(--danger-600);
+        }
+
+        .patient-info-card {
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border: 1px solid var(--primary-100);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .patient-info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-500), var(--secondary-color));
+        }
+
+        .patient-info-layout {
+            display: flex;
+            gap: var(--space-4);
+            align-items: stretch;
+        }
+
+        .patient-info-left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--space-3);
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border-radius: var(--radius-md);
+            min-width: 85px;
+            flex-shrink: 0;
+            border: 1px solid var(--primary-100);
+        }
+
+        .patient-portrait-lg {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.2);
+        }
+
+        .patient-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .patient-meta-row {
+            display: flex;
+            gap: var(--space-1);
+            margin-bottom: 4px;
+        }
+
+        .patient-gender, .patient-age {
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: white;
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .patient-info-right {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-2);
+            padding: var(--space-2) 0;
+        }
+
+        .patient-info-item {
+            display: flex;
+            flex-direction: column;
+            padding: var(--space-2) var(--space-3);
+            background: var(--gray-50);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .patient-info-item:hover {
+            background: var(--primary-50);
+            border-color: var(--primary-200);
+        }
+
+        .patient-info-item-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .patient-info-item-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .patient-info-item.highlight-primary {
+            background: linear-gradient(135deg, var(--primary-50), white);
+            border-color: var(--primary-200);
+        }
+
+        .patient-info-item.highlight-primary .patient-info-item-value {
+            color: var(--primary-600);
+        }
+
+        .patient-info-item.highlight-accent {
+            background: linear-gradient(135deg, var(--secondary-light), white);
+            border-color: var(--secondary-color);
+        }
+
+        .patient-info-item.highlight-accent .patient-info-item-value {
+            color: var(--secondary-color);
+        }
+
+        .patient-info-item.highlight-success {
+            background: linear-gradient(135deg, var(--success-50), white);
+            border-color: var(--success-200);
+        }
+
+        .patient-info-item.highlight-success .patient-info-item-value {
+            color: var(--success-600);
+        }
+
+        .patient-info-item.highlight-warning {
+            background: linear-gradient(135deg, var(--warning-50), white);
+            border-color: var(--warning-200);
+        }
+
+        .patient-info-item.highlight-warning .patient-info-item-value {
+            color: var(--warning-600);
+        }
+
+        .patient-demographics {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-5);
+        }
+
+        .patient-portrait {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-200), var(--primary-400));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            box-shadow: var(--shadow-md);
+            flex-shrink: 0;
+        }
+
+        .patient-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .patient-detail-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .patient-detail-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .patient-status-badge {
+            padding: 2px 8px;
+            background: linear-gradient(135deg, var(--warning-400), var(--warning-500));
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .patient-age-highlight {
+            background: linear-gradient(180deg, transparent 60%, var(--primary-100) 60%);
+            padding: 0 4px;
+            border-radius: 3px;
+        }
+
+        .medical-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3);
+        }
+
+        .medical-info-item {
+            padding: var(--space-3);
+            background: rgba(255,255,255,0.8);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .medical-info-label {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-1);
+        }
+
+        .medical-info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-3);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(180deg, var(--primary-500), var(--primary-300));
+            border-radius: var(--radius-full);
+        }
+
+        .record-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            position: relative;
+        }
+
+        .record-timeline::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: var(--space-4);
+            bottom: var(--space-4);
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-300) 0%, var(--border-color) 100%);
+            border-radius: var(--radius-full);
+        }
+
+        .record-item {
+            display: flex;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid var(--primary-400);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+        }
+
+        .record-item:hover {
+            background: var(--primary-50);
+            border-color: var(--primary-500);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .summary-section {
+            padding: var(--space-3);
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+        }
+
+        .summary-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-600);
+            margin-bottom: var(--space-2);
+        }
+
+        .summary-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .record-item.latest {
+            background: linear-gradient(135deg, var(--success-50), var(--bg-primary));
+            border-left-color: var(--success-500);
+            border: 1px solid var(--success-100);
+        }
+
+        .record-item.latest .record-icon {
+            background: linear-gradient(135deg, var(--success-400), var(--success-500));
+            color: white;
+        }
+
+        .record-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-100), var(--primary-50));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .record-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .record-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+            margin-bottom: var(--space-1);
+        }
+
+        .record-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .lab-table-container {
+            overflow-x: auto;
+            margin-top: var(--space-3);
+        }
+
+        .lab-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .lab-table th {
+            text-align: left;
+            padding: var(--space-2);
+            background: var(--gray-50);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .lab-table td {
+            padding: var(--space-2);
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .lab-table tr:hover td {
+            background: var(--gray-50);
+        }
+
+        .lab-result-high {
+            color: var(--danger-600);
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-badge.normal {
+            background: var(--success-100);
+            color: var(--success-600);
+        }
+
+        .status-badge.abnormal {
+            background: var(--danger-100);
+            color: var(--danger-600);
+        }
+
+        .diagnosis-table-container {
+            overflow-x: auto;
+            margin-top: var(--space-3);
+        }
+
+        .diagnosis-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .diagnosis-table th {
+            text-align: left;
+            padding: var(--space-2);
+            background: var(--gray-50);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .diagnosis-table td {
+            padding: var(--space-2);
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .diagnosis-table tr:hover {
+            background: var(--gray-50);
+            cursor: pointer;
+        }
+
+        .diagnosis-table .tag {
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .btn-xs {
+            padding: 2px 8px;
+            font-size: 11px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+            margin-top: var(--space-3);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--space-4);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -24px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+        }
+
+        .timeline-connector {
+            position: absolute;
+            left: -18px;
+            top: 20px;
+            width: 2px;
+            height: calc(100% + 8px);
+            background: var(--border-color);
+        }
+
+        .timeline-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-3);
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+            flex-wrap: wrap;
+        }
+
+        .timeline-icon {
+            font-size: 16px;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .timeline-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: var(--gray-100);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+        }
+
+        .timeline-body {
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .timeline-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .timeline-row:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .timeline-value {
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .timeline-value.high {
+            color: var(--danger-600);
+        }
+
+        .timeline-range {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .decision-flow {
+            margin-top: var(--space-3);
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-2);
+            padding: var(--space-3);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-2);
+            position: relative;
+        }
+
+        .flow-step.final {
+            background: linear-gradient(135deg, var(--success-50), var(--bg-primary));
+            border-color: var(--success-200);
+        }
+
+        .flow-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .flow-step.final .flow-icon {
+            background: var(--success-100);
+            color: var(--success-600);
+        }
+
+        .flow-arrow {
+            width: 20px;
+            height: 20px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .flow-arrow::after {
+            content: '→';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--gray-400);
+            font-size: 14px;
+        }
+
+        .flow-content {
+            flex: 1;
+        }
+
+        .flow-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .flow-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .flow-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .flow-confidence {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-top: 6px;
+        }
+
+        .flow-confidence.final {
+            margin-top: 8px;
+        }
+
+        .conf-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--gray-100);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .conf-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease;
+        }
+
+        .flow-confidence span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .flow-confidence.final span {
+            color: var(--success-600);
+            font-weight: 700;
+        }
+
+        .flow-confidence.final .conf-fill {
+            background: linear-gradient(90deg, var(--success-500), var(--success-600));
+        }
+
+        .lab-result-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-3);
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lab-result-card:hover {
+            box-shadow: var(--shadow-sm);
+            border-color: var(--primary-200);
+            transform: translateY(-2px);
+        }
+
+        .lab-result-card.has-abnormal {
+            border-left: 4px solid var(--danger-500);
+            background: linear-gradient(90deg, var(--danger-50) 0%, var(--bg-primary) 20%);
+        }
+
+        .lab-abnormal-badge {
+            position: absolute;
+            top: var(--space-3);
+            right: var(--space-3);
+            padding: 2px 8px;
+            background: linear-gradient(135deg, var(--danger-400), var(--danger-500));
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .lab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .lab-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .lab-time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+
+        .lab-values {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3);
+        }
+
+        .lab-value-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-2);
+            background: var(--gray-50);
+            border-radius: var(--radius-sm);
+        }
+
+        .lab-value-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .lab-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: 'SF Mono', monospace;
+        }
+
+        .lab-value.high {
+            color: var(--danger-600);
+            font-weight: 700;
+            padding: 2px 6px;
+            background: linear-gradient(135deg, var(--danger-50), var(--danger-100));
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--danger-200);
+            animation: pulse-highlight 2s ease-in-out infinite;
+        }
+
+        .lab-value.low {
+            color: var(--primary-600);
+            font-weight: 700;
+            padding: 2px 6px;
+            background: linear-gradient(135deg, var(--primary-50), var(--primary-100));
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--primary-200);
+        }
+
+        @keyframes pulse-highlight {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
+            50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+        }
+
+        .lab-range {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-left: var(--space-2);
+        }
+
+        .diagnosis-section {
+            margin-bottom: var(--space-5);
+        }
+
+        .diagnosis-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .diagnosis-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-2);
+            padding: var(--space-3);
+            background: linear-gradient(135deg, var(--gray-50), var(--bg-primary));
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--primary-400);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .diagnosis-item:hover {
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border-color: var(--primary-200);
+            border-left-color: var(--primary-500);
+            box-shadow: var(--shadow-md);
+            transform: translateX(4px);
+        }
+
+        .diagnosis-item.active {
+            background: linear-gradient(135deg, var(--warning-50), var(--bg-primary));
+            border-color: var(--warning-200);
+            border-left-color: var(--warning-500);
+            box-shadow: var(--shadow-md);
+        }
+
+        .diagnosis-item.recommended {
+            border-left-color: var(--success-500);
+            background: linear-gradient(135deg, var(--success-50), var(--bg-primary));
+            border: 2px solid var(--success-200);
+            animation: subtle-glow 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .diagnosis-item.recommended::before {
+            content: 'AI推荐';
+            position: absolute;
+            top: -10px;
+            right: var(--space-4);
+            padding: 2px 10px;
+            background: linear-gradient(135deg, var(--success-400), var(--success-600));
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .diagnosis-item.primary {
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border-color: var(--primary-200);
+            border-left-color: var(--primary-600);
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.15);
+        }
+
+        @keyframes subtle-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.1); }
+            50% { box-shadow: 0 0 20px 0 rgba(16, 185, 129, 0.15); }
+        }
+
+        .diagnosis-checkbox {
+            margin-top: 4px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary-600);
+            border-radius: var(--radius-sm);
+        }
+
+        .diagnosis-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .diagnosis-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: 15px;
+        }
+
+        .diagnosis-code {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            font-family: 'SF Mono', monospace;
+            background: var(--gray-100);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-block;
+            margin-bottom: var(--space-2);
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: var(--primary-50);
+            color: var(--primary-700);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--primary-100);
+            transition: all var(--transition-fast);
+        }
+
+        .tag:hover {
+            background: var(--primary-100);
+        }
+
+        .tag-primary {
+            background: var(--success-50);
+            color: var(--success-700);
+            border-color: var(--success-200);
+        }
+
+        .tag-warning {
+            background: var(--warning-50);
+            color: var(--warning-700);
+            border-color: var(--warning-200);
+        }
+
+        .evidence-badge {
+            font-size: 12px;
+            color: var(--primary-600);
+            cursor: pointer;
+            margin-top: var(--space-2);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--primary-50);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--primary-100);
+            transition: all var(--transition-fast);
+            font-weight: 500;
+        }
+
+        .evidence-badge:hover {
+            background: var(--primary-100);
+            color: var(--primary-800);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--primary-50) 0%, var(--bg-primary) 100%);
+            border: 1px solid var(--primary-100);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--primary-100) 0%, transparent 70%);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-4);
+            margin-top: var(--space-4);
+            position: relative;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: var(--space-4);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-top: var(--space-4);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-400), var(--secondary-color), var(--primary-600));
+            border-radius: var(--radius-full);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-hint {
+            text-align: center;
+            margin-top: var(--space-3);
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .transparency-panel {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xs);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            padding: var(--space-3);
+        }
+
+        .transparency-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(180deg, var(--gray-50), var(--bg-primary));
+            padding: 0;
+            margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+            padding: 0 var(--space-3);
+        }
+
+        .tab {
+            flex: 1;
+            padding: var(--space-3) var(--space-4);
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all var(--transition-fast);
+            position: relative;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .tab.active {
+            color: var(--primary-700);
+            border-bottom-color: var(--primary-500);
+            background: linear-gradient(180deg, var(--primary-50), transparent);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-primary);
+            background: var(--gray-50);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-5);
+        }
+
+        .evidence-section {
+            margin-bottom: var(--space-6);
+        }
+
+        .evidence-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding-bottom: var(--space-3);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .evidence-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .evidence-card {
+            background: linear-gradient(135deg, var(--gray-50), var(--bg-primary));
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary-500);
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .evidence-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, var(--primary-100) 0%, transparent 70%);
+            opacity: 0.5;
+        }
+
+        .evidence-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+            border-color: var(--primary-200);
+        }
+
+        .evidence-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .evidence-source {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .evidence-source-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary-100), var(--primary-50));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .evidence-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            background: var(--gray-100);
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+        }
+
+        .evidence-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            padding-left: var(--space-8);
+        }
+
+        .evidence-highlight {
+            background: linear-gradient(180deg, transparent 60%, var(--warning-100) 60%);
+            padding: 0 4px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: var(--warning-700);
+        }
+
+        .knowledge-graph-container {
+            background: linear-gradient(135deg, var(--gray-50), var(--bg-primary));
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            min-height: 300px;
+            border: 1px solid var(--border-color);
+        }
+
+        .graph-node {
+            position: relative;
+            padding: var(--space-4);
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-3);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .graph-node:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateX(4px);
+            border-color: var(--primary-200);
+        }
+
+        .graph-node-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 14px;
+            margin-bottom: var(--space-2);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .graph-node-content {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .graph-relation {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) 0;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        .graph-arrow {
+            color: var(--primary-500);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .graph-path {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-4);
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border-radius: var(--radius-md);
+            margin: var(--space-2) 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border: 1px solid var(--primary-100);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+
+        .graph-path:hover {
+            background: var(--primary-100);
+            transform: translateX(4px);
+        }
+
+        .reasoning-step {
+            display: flex;
+            gap: var(--space-4);
+            padding: var(--space-4);
+            background: linear-gradient(135deg, var(--gray-50), var(--bg-primary));
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-3);
+            transition: all var(--transition-fast);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reasoning-step:hover {
+            background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+            border-color: var(--primary-200);
+            box-shadow: var(--shadow-sm);
+            transform: translateX(4px);
+        }
+
+        .reasoning-step::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--primary-400), var(--primary-600));
+            border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+            font-size: 15px;
+        }
+
+        .step-detail {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .step-evidence {
+            margin-top: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: rgba(255,255,255,0.9);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-style: italic;
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--primary-300);
+        }
+
+        .step-confidence {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-top: var(--space-3);
+            font-size: 13px;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-400), var(--primary-500));
+            border-radius: var(--radius-full);
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .confidence-value {
+            font-weight: 700;
+            color: var(--success-600);
+            font-size: 13px;
+            min-width: 36px;
+            text-align: right;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-5);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            max-width: 600px;
+            width: 100%;
+            max-height: 85vh;
+            position: relative;
+            animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: var(--space-4);
+            right: var(--space-4);
+            background: var(--gray-100);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background: var(--gray-200);
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+            letter-spacing: -0.02em;
+        }
+
+        .modal-subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-4);
+            margin-bottom: var(--space-5);
+        }
+
+        .modal-stat {
+            padding: var(--space-5);
+            background: linear-gradient(135deg, var(--gray-50), var(--bg-primary));
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .modal-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .modal-stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+            font-weight: 500;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+            font-size: 15px;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            color: white;
+            box-shadow: 0 4px 14px rgba(30, 136, 229, 0.35);
+        }
+
+        .modal-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 136, 229, 0.45);
+        }
+
+        .modal-btn-secondary {
+            background: var(--gray-100);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--gray-200);
+            color: var(--text-primary);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: var(--space-6);
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--gray-800);
+            color: white;
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 2000;
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--success-500);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 1400px) {
+            .content-body {
+                grid-template-columns: 300px 1fr 340px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .content-body {
+                grid-template-columns: 1fr 1fr;
+            }
+            .left-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-body {
+                grid-template-columns: 1fr;
+                padding: var(--space-3);
+                overflow-y: auto;
+            }
+            .left-panel {
+                display: flex;
+            }
+            .left-panel, .middle-panel, .right-panel {
+                overflow-y: visible;
+            }
+            .header {
+                padding: var(--space-3) var(--space-4);
+                height: auto;
+            }
+            .logo-text {
+                font-size: 16px;
+            }
+            .transparency-badge span:last-child,
+            .doctor-dept {
+                display: none;
+            }
+            .content-header {
+                padding: var(--space-4);
+                flex-direction: column;
+                gap: var(--space-4);
+                align-items: flex-start;
+            }
+            .patient-title h2 {
+                font-size: 20px;
+            }
+            .action-buttons {
+                width: 100%;
+            }
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            .transparency-panel {
+                flex: none;
+                min-height: 350px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .slide-up {
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo-icon">AI</div>
+            <div class="logo-text">慧医疗<span>· AI出院诊断</span></div>
+        </div>
+        <div class="header-right">
+            <div class="transparency-badge" onclick="viewTransparency()">
+                <span class="pulse"></span>
+                <span>透明化诊断</span>
+            </div>
+            <div class="doctor-info">
+                <div class="doctor-avatar">张</div>
+                <div class="doctor-meta">
+                    <div class="doctor-name">张医生</div>
+                    <div class="doctor-dept">心内科 · 主任医师</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="main-content" style="flex: 1">
+            <div class="content-header">
+                <div class="patient-title">
+                    <h2>李明华 - 出院诊断</h2>
+                    <span class="patient-badge">AI辅助诊断中</span>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-outline" onclick="viewTransparency()">
+                        <span>🔍</span>
+                        <span>透明化视图</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="viewFullRecord()">
+                        <span>📋</span>
+                        <span>查看完整病历</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="confirmDiagnosis()">
+                        <span>✓</span>
+                        <span>确认出院诊断</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-body">
+                <!-- 左侧面板 - 患者病历信息 -->
+                <div class="left-panel">
+                    <!-- 检验报告 -->
+                    <div class="card slide-up">
+                        <div class="card-title">
+                            <span class="card-icon info">🧪</span>
+                            检验报告
+                        </div>
+                        <div class="lab-table-container">
+                            <table class="lab-table">
+                                <thead>
+                                    <tr>
+                                        <th>检验项目</th>
+                                        <th>结果</th>
+                                        <th>参考范围</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>血脂五项</strong></td>
+                                        <td colspan="3" style="text-align: right; font-size: 12px; color: var(--text-secondary);">2026-05-05 08:30</td>
+                                    </tr>
+                                    <tr>
+                                        <td>总胆固醇</td>
+                                        <td class="lab-result-high">6.8 mmol/L</td>
+                                        <td>&lt;5.2 mmol/L</td>
+                                        <td><span class="status-badge abnormal">↑</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>甘油三酯</td>
+                                        <td class="lab-result-high">1.8 mmol/L</td>
+                                        <td>&lt;1.7 mmol/L</td>
+                                        <td><span class="status-badge abnormal">↑</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>高密度脂蛋白</td>
+                                        <td>1.1 mmol/L</td>
+                                        <td>≥1.04 mmol/L</td>
+                                        <td><span class="status-badge normal">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>低密度脂蛋白</td>
+                                        <td class="lab-result-high">4.2 mmol/L</td>
+                                        <td>&lt;2.6 mmol/L</td>
+                                        <td><span class="status-badge abnormal">↑</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>血糖检测</strong></td>
+                                        <td colspan="3" style="text-align: right; font-size: 12px; color: var(--text-secondary);">2026-05-05 08:30</td>
+                                    </tr>
+                                    <tr>
+                                        <td>空腹血糖</td>
+                                        <td class="lab-result-high">8.5 mmol/L</td>
+                                        <td>3.9-6.1 mmol/L</td>
+                                        <td><span class="status-badge abnormal">↑</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>糖化血红蛋白</td>
+                                        <td class="lab-result-high">7.8%</td>
+                                        <td>4.0-6.0%</td>
+                                        <td><span class="status-badge abnormal">↑</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>肝肾功能</strong></td>
+                                        <td colspan="3" style="text-align: right; font-size: 12px; color: var(--text-secondary);">2026-05-03 09:00</td>
+                                    </tr>
+                                    <tr>
+                                        <td>肌酐</td>
+                                        <td>105 μmol/L</td>
+                                        <td>57-111 μmol/L</td>
+                                        <td><span class="status-badge normal">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>尿素氮</td>
+                                        <td class="lab-result-high">7.2 mmol/L</td>
+                                        <td>3.2-7.1 mmol/L</td>
+                                        <td><span class="status-badge abnormal">↑</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 病历时间线 -->
+                    <div class="card slide-up">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <span class="card-icon success">📝</span>
+                                病程记录
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary" onclick="openFullMedicalRecord()" style="padding: var(--space-2) var(--space-4); font-size: 12px;">
+                                查看完整病历
+                            </button>
+                        </div>
+                        <div class="record-timeline">
+                            <div class="record-item" onclick="openFullMedicalRecord('首次病程记录')">
+                                <div class="record-icon">📋</div>
+                                <div class="record-content">
+                                    <div class="record-title">首次病程记录</div>
+                                    <div class="record-time">2026-05-02 10:15</div>
+                                </div>
+                            </div>
+                            <div class="record-item" onclick="openFullMedicalRecord('冠状动脉造影术')">
+                                <div class="record-icon">🩺</div>
+                                <div class="record-content">
+                                    <div class="record-title">冠状动脉造影术</div>
+                                    <div class="record-time">2026-05-03 14:30</div>
+                                </div>
+                            </div>
+                            <div class="record-item" onclick="openFullMedicalRecord('术后医嘱')">
+                                <div class="record-icon">💊</div>
+                                <div class="record-content">
+                                    <div class="record-title">术后医嘱</div>
+                                    <div class="record-time">2026-05-03 16:00</div>
+                                </div>
+                            </div>
+                            <div class="record-item" onclick="openFullMedicalRecord('复查检验')">
+                                <div class="record-icon">📊</div>
+                                <div class="record-content">
+                                    <div class="record-title">复查检验</div>
+                                    <div class="record-time">2026-05-05 08:30</div>
+                                </div>
+                            </div>
+                            <div class="record-item latest" onclick="openFullMedicalRecord('出院评估')">
+                                <div class="record-icon">✅</div>
+                                <div class="record-content">
+                                    <div class="record-title">出院评估</div>
+                                    <div class="record-time">2026-05-07 09:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 病历摘要 -->
+                    <div class="card slide-up">
+                        <div class="card-title">
+                            <span class="card-icon info">📄</span>
+                            病历摘要
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-section">
+                                <div class="summary-label">主诉</div>
+                                <div class="summary-text">反复胸闷、胸痛1年，加重3天</div>
+                            </div>
+                            <div class="summary-section">
+                                <div class="summary-label">现病史</div>
+                                <div class="summary-text">患者1年前无明显诱因出现胸闷、胸痛，活动后加重，休息后缓解。3天前症状加重，伴呼吸困难，遂来院就诊。</div>
+                            </div>
+                            <div class="summary-section">
+                                <div class="summary-label">既往史</div>
+                                <div class="summary-text">高血压病史10年，糖尿病病史5年，否认肝炎、结核病史，无手术史。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中间面板 - AI诊断结果 -->
+                <div class="middle-panel">
+                    <!-- 患者基本信息 -->
+                    <div class="card slide-up">
+                        <div class="patient-info-layout">
+                            <div class="patient-info-left">
+                                <div class="patient-portrait-lg">李</div>
+                                <div class="patient-name">李明华</div>
+                                <div class="patient-meta-row">
+                                    <span class="patient-gender">男</span>
+                                    <span class="patient-age">68岁</span>
+                                </div>
+                                <span class="patient-status-badge" style="margin-top: 4px;">待出院</span>
+                            </div>
+                            <div class="patient-info-right">
+                                <div class="patient-info-item highlight-primary">
+                                    <span class="patient-info-item-label">科室</span>
+                                    <span class="patient-info-item-value">心血管内科</span>
+                                </div>
+                                <div class="patient-info-item">
+                                    <span class="patient-info-item-label">床号</span>
+                                    <span class="patient-info-item-value">3床</span>
+                                </div>
+                                <div class="patient-info-item highlight-accent">
+                                    <span class="patient-info-item-label">住院号</span>
+                                    <span class="patient-info-item-value">20260507001</span>
+                                </div>
+                                <div class="patient-info-item">
+                                    <span class="patient-info-item-label">入院日期</span>
+                                    <span class="patient-info-item-value">2026-05-02</span>
+                                </div>
+                                <div class="patient-info-item highlight-success">
+                                    <span class="patient-info-item-label">住院天数</span>
+                                    <span class="patient-info-item-value">5天</span>
+                                </div>
+                                <div class="patient-info-item highlight-warning">
+                                    <span class="patient-info-item-label">诊断状态</span>
+                                    <span class="patient-info-item-value">待出院</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card slide-up">
+                        <div class="card-header">
+                            <div class="card-title-group">
+                                <div class="card-title">
+                                    <span class="card-icon primary">📋</span>
+                                    诊断结果
+                                </div>
+                                <div class="card-subtitle">点击查看详细证据与推理过程</div>
+                            </div>
+                        </div>
+
+                        <div class="diagnosis-table-container">
+                            <table class="diagnosis-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30px;">✓</th>
+                                        <th>诊断名称</th>
+                                        <th>ICD编码</th>
+                                        <th>类型</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="background: linear-gradient(90deg, var(--primary-50), transparent);" onclick="showDiagnosisDetail('coronary')">
+                                        <td><input type="checkbox" class="diagnosis-checkbox" checked></td>
+                                        <td style="font-weight: 600;">冠状动脉粥样硬化性心脏病</td>
+                                        <td>I25.100</td>
+                                        <td><span class="tag tag-primary">主要诊断</span><span class="tag">PCI术后</span></td>
+                                        <td><button class="btn btn-xs btn-outline-primary" onclick="event.stopPropagation(); showEvidence('coronary')">查看证据</button></td>
+                                    </tr>
+                                    <tr onclick="showDiagnosisDetail('hypertension')">
+                                        <td><input type="checkbox" class="diagnosis-checkbox" checked></td>
+                                        <td>高血压病3级（很高危）</td>
+                                        <td>I10.x00</td>
+                                        <td><span class="tag">次要诊断</span></td>
+                                        <td><button class="btn btn-xs btn-outline-primary" onclick="event.stopPropagation(); showEvidence('hypertension')">查看证据</button></td>
+                                    </tr>
+                                    <tr onclick="showDiagnosisDetail('diabetes')">
+                                        <td><input type="checkbox" class="diagnosis-checkbox" checked></td>
+                                        <td>2型糖尿病</td>
+                                        <td>E11.900</td>
+                                        <td><span class="tag">次要诊断</span></td>
+                                        <td><button class="btn btn-xs btn-outline-primary" onclick="event.stopPropagation(); showEvidence('diabetes')">查看证据</button></td>
+                                    </tr>
+                                    <tr style="background: linear-gradient(90deg, var(--success-50), transparent); border-left: 3px solid var(--success-500);" onclick="showDiagnosisDetail('dyslipidemia')">
+                                        <td><input type="checkbox" class="diagnosis-checkbox" id="dyslipidemia-checkbox"></td>
+                                        <td style="font-weight: 600;">血脂异常 </td>
+                                        <td>E78.500</td>
+                                        <td><span class="tag">次要诊断</span></td>
+                                        <td><button class="btn btn-xs btn-outline-success" onclick="event.stopPropagation(); showEvidence('dyslipidemia')">查看证据</button></td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid var(--border-color);">
+                                        <td><input type="checkbox" class="diagnosis-checkbox" checked></td>
+                                        <td><strong>冠状动脉造影术</strong></td>
+                                        <td>88.5700</td>
+                                        <td><span class="tag">手术操作</span></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" class="diagnosis-checkbox" checked></td>
+                                        <td><strong>经皮冠状动脉介入治疗(PCI)</strong></td>
+                                        <td>36.0600</td>
+                                        <td><span class="tag">手术操作</span><span class="tag tag-primary">主要操作</span></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card summary-card slide-up" style="position: relative; overflow: hidden;">
+                        <div class="card-title" style="margin-bottom: var(--space-3);">
+                            <span class="card-icon success">📊</span>
+                            诊断完整性评估
+                        </div>
+                        <div class="summary-stats" style="grid-template-columns: repeat(3, 1fr); gap: var(--space-2);">
+                            <div class="stat-item" style="padding: var(--space-2);" onclick="showToast('已选择3项诊断')" style="cursor: pointer;">
+                                <div class="stat-value" id="stat-selected" style="font-size: 24px;">3</div>
+                                <div class="stat-label" style="font-size: 11px;">已选诊断</div>
+                            </div>
+                            <div class="stat-item" style="padding: var(--space-2); background: linear-gradient(135deg, var(--success-50), rgba(255,255,255,0.9)) !important; border-color: var(--success-200) !important;" onclick="showToast('点击AI推荐的诊断可添加')" style="cursor: pointer;">
+                                <div class="stat-value" id="stat-recommended" style="font-size: 24px; background: linear-gradient(135deg, var(--success-500), var(--success-700)) !important; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">1</div>
+                                <div class="stat-label" style="font-size: 11px;">AI推荐新增</div>
+                            </div>
+                            <div class="stat-item" style="padding: var(--space-2);" onclick="showToast('当前完整度评分为85%')" style="cursor: pointer;">
+                                <div class="stat-value" id="stat-score" style="font-size: 24px;">85%</div>
+                                <div class="stat-label" style="font-size: 11px;">完整度评分</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar" style="height: 8px; margin-top: var(--space-3);">
+                            <div class="progress-fill" id="progress-fill" style="width: 85%; height: 8px;">
+                                <div style="position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: 700; color: white;">85%</div>
+                            </div>
+                        </div>
+                        <div class="progress-hint" id="progress-hint" style="padding: var(--space-2) var(--space-3); background: linear-gradient(135deg, var(--warning-50), white); border-radius: var(--radius-sm); border-left: 3px solid var(--warning-500); margin-top: var(--space-3); font-size: 13px; cursor: pointer;" onclick="showDiagnosisDetail('dyslipidemia')">
+                            💡 建议添加AI推荐的「血脂异常」诊断
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧面板 - 透明化展示区域 -->
+                <div class="right-panel">
+                    <div class="transparency-panel slide-up">
+                        <div class="transparency-tabs">
+                            <div class="tab active" onclick="switchTab('evidence')">
+                                <span class="tab-icon">📄</span>
+                                <span>病历证据</span>
+                            </div>
+                            <div class="tab" onclick="switchTab('knowledge')">
+                                <span class="tab-icon">🔗</span>
+                                <span>知识图谱</span>
+                            </div>
+                            <div class="tab" onclick="switchTab('reasoning')">
+                                <span class="tab-icon">🧠</span>
+                                <span>推理过程</span>
+                            </div>
+                        </div>
+
+                        <div class="tab-content">
+                            <div id="evidence-tab" class="tab-pane active">
+                                <div class="evidence-section">
+                                    <div class="evidence-title">
+                                        <span>📋</span>
+                                        <span>血脂异常</span>
+                                    </div>
+                                    <div class="timeline">
+                                        <div class="timeline-item">
+                                            <div class="timeline-dot" style="background: var(--danger-500);"></div>
+                                            <div class="timeline-connector"></div>
+                                            <div class="timeline-content">
+                                                <div class="timeline-header">
+                                                    <span class="timeline-icon">🧪</span>
+                                                    <span class="timeline-title">检验报告 - 血脂五项</span>
+                                                    <span class="timeline-time">2026-05-05 08:30</span>
+                                                </div>
+                                                <div class="timeline-body">
+                                                    <div class="timeline-row">
+                                                        <span class="timeline-label">总胆固醇</span>
+                                                        <span class="timeline-value high">6.8 mmol/L</span>
+                                                        <span class="timeline-range">&lt;5.2 mmol/L</span>
+                                                    </div>
+                                                    <div class="timeline-row">
+                                                        <span class="timeline-label">甘油三酯</span>
+                                                        <span class="timeline-value high">1.8 mmol/L</span>
+                                                        <span class="timeline-range">&lt;1.7 mmol/L</span>
+                                                    </div>
+                                                    <div class="timeline-row">
+                                                        <span class="timeline-label">高密度脂蛋白</span>
+                                                        <span class="timeline-value">1.1 mmol/L</span>
+                                                        <span class="timeline-range">≥1.04 mmol/L</span>
+                                                    </div>
+                                                    <div class="timeline-row">
+                                                        <span class="timeline-label">低密度脂蛋白</span>
+                                                        <span class="timeline-value high">4.2 mmol/L</span>
+                                                        <span class="timeline-range">&lt;2.6 mmol/L</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-dot" style="background: var(--primary-500);"></div>
+                                            <div class="timeline-connector"></div>
+                                            <div class="timeline-content">
+                                                <div class="timeline-header">
+                                                    <span class="timeline-icon">📝</span>
+                                                    <span class="timeline-title">病程记录 - 首次病程</span>
+                                                    <span class="timeline-time">2026-05-02 10:15</span>
+                                                </div>
+                                                <div class="timeline-body">
+                                                    患者既往有高血压病史10年，糖尿病病史5年，长期口服降压药物及降糖药物，血脂控制不佳。
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-dot" style="background: var(--success-500);"></div>
+                                            <div class="timeline-connector" style="display: none;"></div>
+                                            <div class="timeline-content">
+                                                <div class="timeline-header">
+                                                    <span class="timeline-icon">💊</span>
+                                                    <span class="timeline-title">医嘱记录 - 用药史</span>
+                                                    <span class="timeline-time">2026-05-03 14:00</span>
+                                                </div>
+                                                <div class="timeline-body">
+                                                    患者未规律服用降脂药物，入院后予阿托伐他汀钙片 20mg qn 口服降脂治疗。
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="knowledge-tab" class="tab-pane" style="display: none;">
+                                <div class="evidence-section">
+                                    <div class="evidence-title">
+                                        <span>🔗</span>
+                                        <span>知识图谱关联路径</span>
+                                    </div>
+                                    <div class="knowledge-graph-container">
+                                        <div class="graph-node">
+                                            <div class="graph-node-title">🩺 症状/检查发现</div>
+                                            <div class="graph-node-content">高胆固醇血症（总胆固醇6.8mmol/L）</div>
+                                        </div>
+                                        <div class="graph-relation">
+                                            <span class="graph-arrow">↓</span>
+                                            <span>匹配医学知识</span>
+                                        </div>
+                                        <div class="graph-node">
+                                            <div class="graph-node-title">📚 ICD-10编码标准</div>
+                                            <div class="graph-node-content">E78.5 - 血脂异常（未特指的高脂血症）</div>
+                                        </div>
+                                        <div class="graph-relation">
+                                            <span class="graph-arrow">↓</span>
+                                            <span>关联临床指南</span>
+                                        </div>
+                                        <div class="graph-node">
+                                            <div class="graph-node-title">📖 临床指南依据</div>
+                                            <div class="graph-node-content">《中国成人血脂异常防治指南（2023年修订版）》：LDL-C≥4.1mmol/L诊断为高胆固醇血症</div>
+                                        </div>
+                                        <div class="graph-relation">
+                                            <span class="graph-arrow">↓</span>
+                                            <span>推导诊断结论</span>
+                                        </div>
+                                        <div class="graph-node" style="background: linear-gradient(135deg, var(--success-50), var(--bg-primary)); border: 2px solid var(--success-200);">
+                                            <div class="graph-node-title">✓ 诊断结论</div>
+                                            <div class="graph-node-content">血脂异常（E78.500）</div>
+                                        </div>
+
+                                        <div style="margin-top: var(--space-6); padding-top: var(--space-5); border-top: 2px solid var(--border-color);">
+                                            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-3);">相关医学知识节点</div>
+                                            <div class="graph-path">高胆固醇血症 → 动脉粥样硬化风险增加</div>
+                                            <div class="graph-path">他汀类药物适应症 → 阿托伐他汀治疗建议</div>
+                                            <div class="graph-path">血脂异常 → 心血管疾病危险因素</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="reasoning-tab" class="tab-pane" style="display: none;">
+                                <div class="evidence-section">
+                                    <div class="evidence-title">
+                                        <span>🧠</span>
+                                        <span>AI诊断推理过程</span>
+                                    </div>
+                                    <div class="decision-flow">
+                                        <div class="flow-step">
+                                            <div class="flow-icon">📥</div>
+                                            <div class="flow-arrow"></div>
+                                            <div class="flow-content">
+                                                <div class="flow-title">数据采集</div>
+                                                <div class="flow-desc">从HIS/EHR系统采集病历数据</div>
+                                                <div class="flow-meta">23项数据</div>
+                                            </div>
+                                        </div>
+                                        <div class="flow-step">
+                                            <div class="flow-icon">🔍</div>
+                                            <div class="flow-arrow"></div>
+                                            <div class="flow-content">
+                                                <div class="flow-title">指标识别</div>
+                                                <div class="flow-desc">识别异常指标：总胆固醇↑、低密度脂蛋白↑</div>
+                                                <div class="flow-confidence">
+                                                    <div class="conf-bar">
+                                                        <div class="conf-fill" style="width: 98%"></div>
+                                                    </div>
+                                                    <span>98%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flow-step">
+                                            <div class="flow-icon">📚</div>
+                                            <div class="flow-arrow"></div>
+                                            <div class="flow-content">
+                                                <div class="flow-title">知识匹配</div>
+                                                <div class="flow-desc">匹配《中国成人血脂异常防治指南》</div>
+                                                <div class="flow-confidence">
+                                                    <div class="conf-bar">
+                                                        <div class="conf-fill" style="width: 95%"></div>
+                                                    </div>
+                                                    <span>95%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flow-step">
+                                            <div class="flow-icon">🏷️</div>
+                                            <div class="flow-arrow"></div>
+                                            <div class="flow-content">
+                                                <div class="flow-title">编码映射</div>
+                                                <div class="flow-desc">映射ICD-10编码：E78.500</div>
+                                                <div class="flow-confidence">
+                                                    <div class="conf-bar">
+                                                        <div class="conf-fill" style="width: 92%"></div>
+                                                    </div>
+                                                    <span>92%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flow-step final">
+                                            <div class="flow-icon">✓</div>
+                                            <div class="flow-content">
+                                                <div class="flow-title">诊断结论</div>
+                                                <div class="flow-desc">血脂异常（E78.500）</div>
+                                                <div class="flow-confidence final">
+                                                    <div class="conf-bar">
+                                                        <div class="conf-fill" style="width: 94%"></div>
+                                                    </div>
+                                                    <span>综合置信度 94%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div id="modalBody">
+                <h2 class="modal-title">确认出院诊断</h2>
+                <p class="modal-subtitle">请确认以下诊断信息是否准确</p>
+                <div class="modal-body">
+                    <div class="modal-stats">
+                        <div class="modal-stat">
+                            <div class="modal-stat-value">4</div>
+                            <div class="modal-stat-label">诊断总数</div>
+                        </div>
+                        <div class="modal-stat">
+                            <div class="modal-stat-value">88%</div>
+                            <div class="modal-stat-label">完整度评分</div>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--gray-50), var(--bg-primary)); padding: var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                        <div style="font-weight: 700; margin-bottom: var(--space-3); color: var(--text-primary);">诊断清单：</div>
+                        <div style="font-size: 14px; color: var(--text-secondary); line-height: 2;">
+                            <div>1. 冠状动脉粥样硬化性心脏病（主要）</div>
+                            <div>2. 高血压病3级（很高危）</div>
+                            <div>3. 2型糖尿病</div>
+                            <div>4. 血脂异常</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-secondary" onclick="closeModal()">返回修改</button>
+                    <button class="modal-btn modal-btn-primary" onclick="submitSuccess()">确认提交</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <span class="toast-icon">✓</span>
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const panes = document.querySelectorAll('.tab-pane');
+            panes.forEach(pane => pane.style.display = 'none');
+
+            const tabIndex = tabName === 'evidence' ? 1 : tabName === 'knowledge' ? 2 : 3;
+            document.querySelector(`.tab:nth-child(${tabIndex})`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).style.display = 'block';
+
+            const activePane = document.getElementById(`${tabName}-tab`);
+            activePane.classList.add('fade-in');
+        }
+
+        function showDiagnosisDetail(diagnosisId) {
+            const diagnosisItems = document.querySelectorAll('.diagnosis-item');
+            diagnosisItems.forEach(item => item.classList.remove('active'));
+
+            const items = {
+                coronary: 0,
+                hypertension: 1,
+                diabetes: 2,
+                dyslipidemia: 3,
+                angiography: 4,
+                pci: 5
+            };
+
+            const allItems = document.querySelectorAll('.diagnosis-item');
+            if (allItems[items[diagnosisId]]) {
+                allItems[items[diagnosisId]].classList.add('active');
+            }
+
+            if (diagnosisId === 'dyslipidemia') {
+                switchTab('evidence');
+            }
+        }
+
+        function showEvidence(diagnosisId) {
+            showDiagnosisDetail(diagnosisId);
+
+            if (diagnosisId === 'dyslipidemia') {
+                switchTab('evidence');
+            } else {
+                const content = {
+                    coronary: {
+                        evidence: [
+                            { source: '冠脉造影报告', time: '2026-05-03', content: '前降支中段狭窄70%，回旋支近段狭窄50%' },
+                            { source: '心电图', time: '2026-05-02', content: 'ST段压低，T波倒置' },
+                            { source: '症状描述', time: '2026-05-02', content: '反复胸闷、胸痛1个月，劳累后加重' }
+                        ]
+                    },
+                    hypertension: {
+                        evidence: [
+                            { source: '入院血压记录', time: '2026-05-02', content: 'BP 180/110 mmHg' },
+                            { source: '病史记录', time: '2026-05-02', content: '高血压病史10年，最高BP 190/120mmHg' },
+                            { source: '用药记录', time: '2026-05-03', content: '硝苯地平控释片 30mg qd' }
+                        ]
+                    },
+                    diabetes: {
+                        evidence: [
+                            { source: '血糖检查', time: '2026-05-03', content: '空腹血糖 8.5mmol/L，HbA1c 7.8%' },
+                            { source: '病史记录', time: '2026-05-02', content: '2型糖尿病病史5年' },
+                            { source: '用药记录', time: '2026-05-03', content: '二甲双胍 500mg tid' }
+                        ]
+                    }
+                };
+
+                const data = content[diagnosisId];
+                if (data) {
+                    const evidenceTab = document.getElementById('evidence-tab');
+                    evidenceTab.innerHTML = `
+                        <div class="evidence-section">
+                            <div class="evidence-title">
+                                <span>📋</span>
+                                <span>当前诊断：${diagnosisId === 'coronary' ? '冠状动脉粥样硬化性心脏病' : diagnosisId === 'hypertension' ? '高血压病3级' : '2型糖尿病'}</span>
+                            </div>
+                            <div class="evidence-list">
+                                ${data.evidence.map(e => `
+                                    <div class="evidence-card">
+                                        <div class="evidence-header">
+                                            <span class="evidence-source">
+                                                <span class="evidence-source-icon">📄</span>
+                                                ${e.source}
+                                            </span>
+                                            <span class="evidence-time">${e.time}</span>
+                                        </div>
+                                        <div class="evidence-content">${e.content}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    switchTab('evidence');
+                }
+            }
+        }
+
+        function selectPatient(element, patientName) {
+            document.querySelectorAll('.patient-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            document.querySelector('.patient-title h2').textContent = `${patientName} - 出院诊断`;
+            showToast(`已切换到患者：${patientName}`);
+        }
+
+        function viewTransparency() {
+            showToast('透明化视图已激活，右侧展示诊断依据与推理过程');
+            document.querySelector('.transparency-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function viewFullRecord() {
+            showToast('正在打开完整病历...');
+        }
+
+        function confirmDiagnosis() {
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('modalBody').innerHTML = `
+                <h2 class="modal-title">确认出院诊断</h2>
+                <p class="modal-subtitle">请确认以下诊断信息是否准确</p>
+                <div class="modal-body">
+                    <div class="modal-stats">
+                        <div class="modal-stat">
+                            <div class="modal-stat-value">4</div>
+                            <div class="modal-stat-label">诊断总数</div>
+                        </div>
+                        <div class="modal-stat">
+                            <div class="modal-stat-value">88%</div>
+                            <div class="modal-stat-label">完整度评分</div>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--gray-50), var(--bg-primary)); padding: var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                        <div style="font-weight: 700; margin-bottom: var(--space-3); color: var(--text-primary);">诊断清单：</div>
+                        <div style="font-size: 14px; color: var(--text-secondary); line-height: 2;">
+                            <div>1. 冠状动脉粥样硬化性心脏病（主要）</div>
+                            <div>2. 高血压病3级（很高危）</div>
+                            <div>3. 2型糖尿病</div>
+                            <div>4. 血脂异常（AI推荐）</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-secondary" onclick="closeModal()">返回修改</button>
+                    <button class="modal-btn modal-btn-primary" onclick="submitSuccess()">确认提交</button>
+                </div>
+            `;
+        }
+
+        function submitSuccess() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: var(--space-6);">
+                    <div style="width: 72px; height: 72px; background: linear-gradient(135deg, var(--success-400), var(--success-600)); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-5); color: white; font-size: 36px; box-shadow: var(--shadow-lg); animation: scaleIn 0.3s ease;">
+                        ✓
+                    </div>
+                    <h3 class="modal-title" style="margin-bottom: var(--space-2);">诊断提交成功！</h3>
+                    <p class="modal-subtitle">出院诊断已保存，病案编码将自动生成</p>
+                    <div style="margin-top: var(--space-6);">
+                        <button class="modal-btn modal-btn-primary" onclick="closeModal()" style="max-width: 200px;">确定</button>
+                    </div>
+                </div>
+            `;
+            showToast('诊断提交成功！');
+        }
+
+        function openFullMedicalRecord(recordName) {
+            const modalBody = document.getElementById('modalBody');
+            const records = {
+                '首次病程记录': {
+                    title: '首次病程记录',
+                    date: '2026-05-02 10:15',
+                    content: '患者李明华，男，68岁，因"反复胸闷、胸痛1年，加重3天"入院。\n\n【主诉】\n反复胸闷、胸痛1年，加重3天\n\n【现病史】\n患者1年前无明显诱因出现胸闷、胸痛，活动后加重，休息后缓解，未予重视。3天前症状加重，伴呼吸困难，夜间不能平卧，遂来院就诊。门诊以"冠心病"收入院。\n\n【体格检查】\nT: 36.5℃，P: 88次/分，R: 20次/分，BP: 150/90mmHg。神志清楚，精神尚可，双肺呼吸音清，未闻及干湿性啰音。心界不大，心率88次/分，律齐，各瓣膜听诊区未闻及杂音。\n\n【辅助检查】\n心电图：ST段压低，T波倒置\n心脏彩超：左室舒张功能减退\n\n【初步诊断】\n1. 冠状动脉粥样硬化性心脏病\n2. 高血压病3级（很高危）\n3. 2型糖尿病'
+                },
+                '冠状动脉造影术': {
+                    title: '冠状动脉造影术',
+                    date: '2026-05-03 14:30',
+                    content: '【手术名称】冠状动脉造影+PCI术\n\n【手术过程】\n患者于今日在局麻下行冠状动脉造影术，经桡动脉穿刺，置入6F动脉鞘管，送入造影导管至冠状动脉开口，注入造影剂。\n\n【造影结果】\n- 左前降支：近端狭窄70%，中段狭窄85%\n- 左回旋支：远端狭窄60%\n- 右冠状动脉：近端狭窄50%\n\n【治疗措施】\n于左前降支中段植入支架1枚，术后造影显示血流通畅，无残余狭窄。\n\n【术后医嘱】\n1. 心电监护24小时\n2. 抗凝治疗：阿司匹林+氯吡格雷\n3. 他汀类药物调脂'
+                },
+                '术后医嘱': {
+                    title: '术后医嘱',
+                    date: '2026-05-03 16:00',
+                    content: '【药物治疗】\n1. 阿司匹林肠溶片 100mg qd\n2. 氯吡格雷 75mg qd\n3. 阿托伐他汀钙片 20mg qn\n4. 美托洛尔缓释片 47.5mg qd\n5. 缬沙坦 80mg qd\n6. 胰岛素 皮下注射 早12u 晚10u\n\n【护理级别】一级护理\n【饮食】低盐低脂糖尿病饮食\n【活动】术后24小时卧床休息'
+                },
+                '复查检验': {
+                    title: '复查检验',
+                    date: '2026-05-05 08:30',
+                    content: '【血脂五项】\n总胆固醇：6.8 mmol/L ↑\n甘油三酯：1.8 mmol/L\n高密度脂蛋白：1.1 mmol/L\n低密度脂蛋白：4.2 mmol/L ↑\n\n【血糖检测】\n空腹血糖：8.5 mmol/L ↑\n糖化血红蛋白：7.8% ↑\n\n【肝肾功能】\n肌酐：105 μmol/L\n尿素氮：7.2 mmol/L'
+                },
+                '出院评估': {
+                    title: '出院评估',
+                    date: '2026-05-07 09:00',
+                    content: '【出院小结】\n患者李明华，男，68岁，因"冠心病"入院，行PCI术后恢复良好，现病情稳定，准予出院。\n\n【出院诊断】\n1. 冠状动脉粥样硬化性心脏病\n2. 高血压病3级（很高危）\n3. 2型糖尿病\n\n【出院医嘱】\n1. 继续遵医嘱服药\n2. 定期复查血脂、血糖\n3. 低盐低脂饮食，适量运动\n4. 不适随诊'
+                }
+            };
+
+            const record = recordName ? records[recordName] || records['首次病程记录'] : null;
+
+            if (record) {
+                modalBody.innerHTML = `
+                    <h2 class="modal-title">📄 ${record.title}</h2>
+                    <p class="modal-subtitle">${record.date}</p>
+                    <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                        <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.8; color: var(--text-secondary); background: var(--bg-secondary); padding: var(--space-5); border-radius: var(--radius-lg);">${record.content}</div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="modal-btn modal-btn-primary" onclick="closeModal()">关闭</button>
+                    </div>
+                `;
+            } else {
+                modalBody.innerHTML = `
+                    <h2 class="modal-title">📄 完整病历</h2>
+                    <p class="modal-subtitle">患者李明华住院病历</p>
+                    <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                        <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+                            <div class="medical-record-summary">
+                                <div style="font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-3);">患者信息</div>
+                                <div>姓名：李明华</div>
+                                <div>性别：男</div>
+                                <div>年龄：68岁</div>
+                                <div>住院号：20260507001</div>
+                                <div>科室：心血管内科</div>
+                                <div>床号：3床</div>
+                                <div>入院日期：2026-05-02</div>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-color); padding-top: var(--space-4);">
+                                <div style="font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-3);">就诊记录</div>
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3);">
+                                    ${Object.keys(records).map(key => `
+                                        <div class="record-mini-card" onclick="openFullMedicalRecord('${key}')" style="cursor: pointer; padding: var(--space-3); background: var(--bg-secondary); border-radius: var(--radius-md); border: 1px solid var(--border-color); transition: all var(--transition-fast);">
+                                            <div style="font-weight: 600; color: var(--text-primary);">${records[key].title}</div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">${records[key].date}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="modal-btn modal-btn-primary" onclick="closeModal()">关闭</button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+            if (e.ctrlKey && e.key === 'Enter') {
+                confirmDiagnosis();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.slide-up').forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

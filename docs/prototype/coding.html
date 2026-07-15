@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>病案智能编码 · 智能病案工作台</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+main{padding:var(--s-4);min-height:calc(100vh - 68px);max-width:1600px;margin:0 auto}
+
+/* ===== 顶部信息条 ===== */
+.cc-top{
+  background:#fff;border:1px solid rgba(15,23,42,.04);
+  border-radius:var(--r-xl);
+  padding:var(--s-3) var(--s-5);
+  margin-bottom:var(--s-3);
+  box-shadow:var(--sh-2);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:var(--s-3);
+}
+.cc-top-left{display:flex;align-items:center;gap:var(--s-3)}
+.cc-top h1{font-size:18px;font-weight:800;color:var(--text-1);letter-spacing:-.01em}
+.cc-top h1 small{font-size:12px;font-weight:500;color:var(--text-3);margin-left:8px}
+.cc-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:var(--r-full);
+  background:linear-gradient(135deg,var(--p-500),var(--p-700));color:#fff;
+  font-size:11.5px;font-weight:700;
+}
+.cc-pill::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:#fff;
+  animation:pulseGlow 2s infinite;
+  box-shadow:0 0 0 0 rgba(37,99,235,.6);
+}
+.cc-top-actions{display:flex;gap:var(--s-2);flex-wrap:wrap}
+
+/* ===== 4 个 KPI ===== */
+.cc-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-3);
+  margin-bottom:var(--s-3);
+}
+.cc-stat{
+  background:#fff;border:1px solid rgba(15,23,42,.04);
+  border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);
+  box-shadow:var(--sh-1);position:relative;overflow:hidden;
+  transition:all var(--t-base) var(--ease-out);
+  display:flex;align-items:center;gap:var(--s-3);
+}
+.cc-stat:hover{transform:translateY(-2px);box-shadow:var(--sh-3)}
+.cc-stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad-accent);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--t-base);
+}
+.cc-stat:hover::before{transform:scaleX(1)}
+.cc-stat-icon{
+  width:36px;height:36px;border-radius:var(--r-md);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:linear-gradient(135deg,var(--p-500),var(--p-700));color:#fff;
+  box-shadow:var(--glow-p);flex-shrink:0;
+}
+.cc-stat:nth-child(2) .cc-stat-icon{background:linear-gradient(135deg,var(--success),#059669);box-shadow:0 0 24px rgba(16,185,129,.25)}
+.cc-stat:nth-child(3) .cc-stat-icon{background:linear-gradient(135deg,var(--warning),#B45309);box-shadow:0 0 24px rgba(245,158,11,.25)}
+.cc-stat:nth-child(4) .cc-stat-icon{background:linear-gradient(135deg,var(--danger),#B91C1C);box-shadow:0 0 24px rgba(239,68,68,.25)}
+.cc-stat-content{flex:1;min-width:0}
+.cc-stat-value{
+  font-size:26px;font-weight:900;line-height:1.1;letter-spacing:-.02em;
+  background:var(--grad-text);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cc-stat:nth-child(2) .cc-stat-value{
+  background:linear-gradient(135deg,var(--success),#059669);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cc-stat:nth-child(3) .cc-stat-value{
+  background:linear-gradient(135deg,var(--warning),#B45309);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cc-stat:nth-child(4) .cc-stat-value{
+  background:linear-gradient(135deg,var(--danger),#B91C1C);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cc-stat-label{font-size:11.5px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+
+/* ===== 提示条 ===== */
+.cc-alert{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:linear-gradient(135deg,var(--info-soft),#fff);
+  border:1px solid #BFDBFE;border-radius:var(--r-md);
+  font-size:12.5px;color:#1E40AF;font-weight:500;
+  margin-bottom:var(--s-3);
+}
+.cc-alert .alert-icon{
+  width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg,var(--info),var(--p-700));color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;flex-shrink:0;
+}
+
+/* ===== 右侧主区 ===== */
+.cc-main{display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+.cc-card{
+  background:#fff;border:1px solid rgba(15,23,42,.04);
+  border-radius:var(--r-xl);box-shadow:var(--sh-2);
+  overflow:hidden;
+}
+.cc-card-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:var(--s-3) var(--s-4);
+  border-bottom:1px solid rgba(15,23,42,.06);
+  background:linear-gradient(135deg,var(--n-50),#fff);
+}
+.cc-card-head h2{font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.cc-card-head .head-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:var(--r-full);
+  background:var(--p-50);color:var(--p-700);
+  font-size:11px;font-weight:700;
+}
+
+/* 诊断表 */
+.cc-table{width:100%;border-collapse:collapse;font-size:13px}
+.cc-table th{
+  text-align:left;padding:10px 12px;
+  font-size:10.5px;font-weight:700;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.04em;
+  background:rgba(15,23,42,.02);
+  border-bottom:1px solid rgba(15,23,42,.06);
+}
+.cc-table td{padding:12px;border-bottom:1px solid rgba(15,23,42,.04);vertical-align:middle}
+.cc-table tbody tr{transition:all var(--t-fast)}
+.cc-table tbody tr:hover{background:rgba(15,23,42,.02)}
+.cc-table tbody tr.primary{background:linear-gradient(90deg,var(--p-50),transparent 80%)}
+.cc-table tbody tr.primary td:first-child{box-shadow:inset 3px 0 0 var(--p-500)}
+.cc-table tbody tr.unmatched{background:linear-gradient(90deg,var(--danger-soft),transparent 80%)}
+.cc-table tbody tr.unmatched td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+
+/* 编码文字 */
+.cc-code{
+  font-family:var(--font-mono);font-size:12.5px;
+  background:var(--p-50);color:var(--p-600);
+  padding:3px 8px;border-radius:var(--r-sm);
+  font-weight:600;
+}
+
+/* 状态徽标 */
+.cc-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:var(--r-full);
+  font-size:11px;font-weight:700;
+}
+.cc-badge.match{background:var(--success-soft);color:#047857;border:1px solid #A7F3D0}
+.cc-badge.miss{background:var(--danger-soft);color:#B91C1C;border:1px solid #FECACA}
+.cc-badge.diff{background:var(--warning-soft);color:#B45309;border:1px solid #FDE68A}
+
+/* 诊断类型 */
+.cc-dx-type{
+  display:inline-block;padding:2px 8px;
+  background:var(--p-50);color:var(--p-700);
+  border-radius:var(--r-sm);
+  font-size:11px;font-weight:700;
+}
+.cc-dx-type.main{background:linear-gradient(135deg,var(--p-500),var(--p-700));color:#fff}
+
+/* 排序按钮 */
+.cc-move{display:flex;gap:4px}
+.cc-mini{
+  width:24px;height:24px;border-radius:var(--r-sm);
+  background:rgba(15,23,42,.04);
+  border:1px solid rgba(15,23,42,.04);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--text-2);cursor:pointer;
+  transition:all var(--t-fast);font-family:inherit;
+}
+.cc-mini:hover:not(:disabled){background:var(--p-50);color:var(--p-600);border-color:var(--p-200);transform:translateY(-1px)}
+.cc-mini:disabled{opacity:.3;cursor:not-allowed}
+
+/* 证据链 */
+.cc-evidence{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 10px;
+  background:linear-gradient(135deg,var(--a-500),var(--a-600));
+  color:#fff;
+  border-radius:var(--r-md);
+  font-size:11.5px;font-weight:600;
+  max-width:260px;
+  cursor:pointer;
+  transition:all var(--t-fast);
+  box-shadow:0 2px 6px rgba(20,184,166,.20);
+  position:relative;overflow:hidden;
+}
+.cc-evidence::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 50%);
+  pointer-events:none;
+}
+.cc-evidence:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(20,184,166,.35);
+}
+.cc-evidence.muted{
+  background:rgba(15,23,42,.04);
+  color:var(--text-4);
+  box-shadow:none;
+  cursor:not-allowed;
+}
+.cc-evidence.muted:hover{transform:none;box-shadow:none}
+
+/* ===== 证据链追溯 · 列 hover 触发 ===== */
+/* 行内提示列 · 默认显示"在哪一列悬停"的说明 */
+.cc-table td.cc-ev-hint-cell{text-align:center;padding-right:0}
+.cc-ev-hint{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10px;font-weight:600;color:var(--text-4);
+  font-style:italic;
+}
+
+/* 触发单元格（编码列 + 名称列） */
+.cc-table td.cc-ev-trigger{
+  position:relative;
+  cursor:help;
+  transition:all var(--t-fast);
+}
+/* 单元格 hover 时整体上色（仅触发列） */
+.cc-table td.cc-ev-trigger:hover{
+  background:linear-gradient(135deg,rgba(20,184,166,.08),rgba(20,184,166,.02))!important;
+  box-shadow:inset 0 0 0 1px rgba(20,184,166,.30);
+}
+/* 单元格激活态（popup 打开时持续高亮） */
+.cc-table td.cc-ev-trigger.is-ev-active{
+  background:linear-gradient(135deg,rgba(20,184,166,.14),rgba(20,184,166,.04))!important;
+  box-shadow:inset 0 0 0 2px rgba(20,184,166,.45);
+}
+/* 角标 · 默认隐藏，hover 时显示 */
+.cc-ev-corner{
+  position:absolute;
+  top:50%;right:6px;
+  transform:translateY(-50%) scale(.7);
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;
+  font-size:11px;
+  color:var(--a-600);
+  background:linear-gradient(135deg,#ECFEFF,#CFFAFE);
+  border:1px solid rgba(20,184,166,.35);
+  border-radius:50%;
+  opacity:0;
+  transition:all var(--t-fast);
+  pointer-events:none;
+  box-shadow:0 2px 4px rgba(20,184,166,.20);
+}
+.cc-table td.cc-ev-trigger:hover .cc-ev-corner{
+  opacity:1;
+  transform:translateY(-50%) scale(1);
+}
+.cc-table td.cc-ev-trigger.is-ev-active .cc-ev-corner{
+  background:linear-gradient(135deg,var(--a-500),var(--a-700));
+  color:#fff;
+  border-color:transparent;
+  opacity:1;
+  transform:translateY(-50%) scale(1.05);
+}
+
+/* ===== 证据链追溯 · 居中 modal 悬浮卡 ===== */
+/* 背景遮罩 */
+.evidence-backdrop{
+  position:fixed;inset:0;z-index:1999;
+  background:radial-gradient(circle at center,rgba(15,23,42,.20),rgba(15,23,42,.45));
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;
+  transition:opacity .25s var(--ease-out),visibility .25s;
+}
+.evidence-backdrop.active{
+  opacity:1;visibility:visible;
+}
+
+/* 主体：紧凑居中 modal · 只显示病历证据 */
+.evidence-popup{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-46%) scale(.96);
+  z-index:2000;
+  width:600px;max-width:92vw;
+  max-height:82vh;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(250,251,255,.98));
+  border:1px solid rgba(20,184,166,.22);
+  border-radius:var(--r-xl,20px);
+  box-shadow:
+    0 40px 100px -20px rgba(15,23,42,.40),
+    0 0 0 1px rgba(255,255,255,.7) inset,
+    0 0 50px -10px rgba(20,184,166,.35);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  padding:0;
+  opacity:0;visibility:hidden;
+  transition:opacity .22s var(--ease-out),transform .22s var(--ease-out),visibility .22s;
+  pointer-events:none;
+  overflow:hidden;
+}
+.evidence-popup.active{
+  opacity:1;visibility:visible;
+  transform:translate(-50%,-50%) scale(1);
+  pointer-events:auto;
+}
+.evidence-popup::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--a-500),var(--p-500),var(--a-600));
+  z-index:2;
+}
+
+/* 顶部 hero 区：诊断名 + 章节 + 时间 */
+.evidence-popup-header{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:14px;align-items:center;
+  padding:18px 22px 16px;
+  background:linear-gradient(180deg,rgba(20,184,166,.06),rgba(20,184,166,.01) 80%,transparent);
+  border-bottom:1px solid rgba(15,23,42,.06);
+  flex-shrink:0;
+}
+.evidence-popup-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,var(--a-500),var(--a-700));
+  color:#fff;font-size:22px;flex-shrink:0;
+  box-shadow:0 6px 16px rgba(20,184,166,.30),inset 0 1px 0 rgba(255,255,255,.25);
+  position:relative;
+}
+.evidence-popup-title{flex:1;min-width:0}
+.evidence-popup-name{
+  font-size:16px;font-weight:800;color:var(--text-1);
+  line-height:1.3;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.evidence-popup-code{
+  display:flex;align-items:center;gap:8px;
+  font-size:11.5px;color:var(--text-3);
+  margin-top:6px;flex-wrap:wrap;
+}
+.evidence-popup-code code{
+  display:inline-block;
+  font-family:var(--font-mono);
+  background:linear-gradient(135deg,var(--p-50),#fff);
+  color:var(--p-700);
+  padding:2px 8px;border-radius:var(--r-sm);
+  font-size:12px;font-weight:800;
+  border:1px solid var(--p-200,rgba(99,102,241,.15));
+}
+.evidence-popup-code .status-tag{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;border-radius:var(--r-full);
+  font-size:10.5px;font-weight:800;
+}
+.evidence-popup-code .status-tag.match{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.evidence-popup-code .status-tag.partial{background:#FEF3C7;color:#B45309;border:1px solid #FCD34D}
+.evidence-popup-code .status-tag.miss{background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5}
+.evidence-popup-code .status-tag.diff{background:#EDE9FE;color:#6D28D9;border:1px solid #DDD6FE}
+
+.evidence-popup-score{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 14px;
+  background:linear-gradient(135deg,#ECFDF5,#D1FAE5);
+  border:1px solid #A7F3D0;
+  border-radius:var(--r-lg);
+  min-width:64px;
+}
+.evidence-popup[data-conf="medium"] .evidence-popup-score{
+  background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-color:#FCD34D;
+}
+.evidence-popup[data-conf="low"] .evidence-popup-score{
+  background:linear-gradient(135deg,#FEE2E2,#FECACA);border-color:#FCA5A5;
+}
+.evidence-popup-score-num{
+  font-size:20px;font-weight:900;line-height:1;
+  font-family:var(--font-mono);letter-spacing:-.02em;
+}
+.evidence-popup[data-conf="high"] .evidence-popup-score-num{color:#047857}
+.evidence-popup[data-conf="medium"] .evidence-popup-score-num{color:#B45309}
+.evidence-popup[data-conf="low"] .evidence-popup-score-num{color:#B91C1C}
+.evidence-popup-score-label{
+  font-size:9.5px;font-weight:700;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;
+  margin-top:2px;
+}
+
+/* body 滚动区 · 单列布局 · 病历证据卡堆叠 */
+.evidence-popup-body{
+  flex:1 1 auto;overflow-y:auto;
+  padding:14px 22px 18px;
+  display:flex;flex-direction:column;gap:10px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(15,23,42,.2) transparent;
+}
+.evidence-popup-body::-webkit-scrollbar{width:6px}
+.evidence-popup-body::-webkit-scrollbar-thumb{background:rgba(15,23,42,.15);border-radius:3px}
+.evidence-popup-body::-webkit-scrollbar-thumb:hover{background:rgba(15,23,42,.25)}
+
+/* 章节列表头 */
+.evidence-popup-section-head{
+  display:flex;align-items:center;gap:6px;
+  font-size:10.5px;font-weight:800;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;
+  margin:6px 0 0 2px;
+}
+.evidence-popup-section-head::before{
+  content:'';width:3px;height:11px;
+  background:linear-gradient(180deg,var(--a-500),var(--p-500));
+  border-radius:2px;
+}
+.evidence-popup-section-head .ev-count{
+  margin-left:auto;
+  font-size:9.5px;font-weight:800;
+  background:rgba(20,184,166,.10);
+  color:var(--a-700);
+  padding:1px 7px;border-radius:var(--r-full);
+  border:1px solid rgba(20,184,166,.20);
+}
+
+/* 原始病历证据卡 */
+.ev-raw-card{
+  position:relative;
+  display:flex;flex-direction:column;gap:6px;
+  padding:11px 14px 11px 18px;
+  background:linear-gradient(180deg,#FAFBFF,#fff);
+  border:1px solid rgba(15,23,42,.07);
+  border-radius:var(--r-md);
+  transition:all var(--t-fast);
+  overflow:hidden;
+}
+.ev-raw-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--a-500),var(--a-600));
+  border-radius:2px 0 0 2px;
+}
+.ev-raw-card[data-kind="主诉"]::before{background:linear-gradient(180deg,#0EA5E9,#0284C7)}
+.ev-raw-card[data-kind="体格检查"]::before{background:linear-gradient(180deg,#14B8A6,#0D9488)}
+.ev-raw-card[data-kind="化验"]::before,.ev-raw-card[data-kind="化验·血糖"]::before,.ev-raw-card[data-kind="化验·糖化"]::before,.ev-raw-card[data-kind="化验·血脂"]::before,.ev-raw-card[data-kind="化验·心衰"]::before{background:linear-gradient(180deg,#A855F7,#7C3AED)}
+.ev-raw-card[data-kind="心电图"]::before{background:linear-gradient(180deg,#EF4444,#DC2626)}
+.ev-raw-card[data-kind="冠脉造影"]::before{background:linear-gradient(180deg,#F43F5E,#E11D48)}
+.ev-raw-card[data-kind="心脏彩超"]::before{background:linear-gradient(180deg,#F59E0B,#D97706)}
+.ev-raw-card[data-kind="手术记录"]::before{background:linear-gradient(180deg,#10B981,#059669)}
+.ev-raw-card[data-kind="术中发现"]::before{background:linear-gradient(180deg,#F97316,#EA580C)}
+.ev-raw-card[data-kind="术中用药"]::before{background:linear-gradient(180deg,#8B5CF6,#7C3AED)}
+.ev-raw-card[data-kind="既往史"]::before{background:linear-gradient(180deg,#64748B,#475569)}
+.ev-raw-card:hover{
+  background:linear-gradient(180deg,#fff,#FAFBFF);
+  border-color:rgba(20,184,166,.25);
+  box-shadow:0 4px 14px -4px rgba(20,184,166,.15);
+  transform:translateX(2px);
+}
+
+.ev-raw-header{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:800;
+}
+.ev-raw-sec{
+  display:inline-flex;align-items:center;gap:3px;
+  color:var(--text-2);
+  padding:2px 8px;
+  background:rgba(20,184,166,.08);
+  border:1px solid rgba(20,184,166,.20);
+  border-radius:var(--r-sm);
+  letter-spacing:.02em;
+}
+.ev-raw-time{
+  color:var(--text-3);font-weight:700;
+  font-family:var(--font-mono);font-size:10.5px;
+}
+.ev-raw-time::before{
+  content:'🕐';margin-right:3px;opacity:.7;
+}
+.ev-raw-text{
+  margin:0;padding:0;
+  font-size:12.5px;line-height:1.65;color:var(--text-1);
+  font-weight:500;
+  position:relative;
+  border-left:2px solid rgba(15,23,42,.08);
+  padding-left:10px;
+  margin-left:2px;
+}
+.ev-raw-text::before{
+  content:open-quote;position:absolute;left:-2px;top:-6px;
+  font-size:32px;line-height:1;color:rgba(20,184,166,.25);
+  font-family:Georgia,serif;font-weight:700;
+  pointer-events:none;
+}
+.ev-raw-tags{
+  display:flex;flex-wrap:wrap;gap:4px;
+  margin-top:2px;
+}
+.ev-raw-tag{
+  display:inline-flex;align-items:center;
+  font-size:10px;font-weight:700;
+  padding:2px 7px;
+  background:linear-gradient(135deg,#ECFEFF,#fff);
+  color:#0E7490;
+  border:1px solid #A5F3FC;
+  border-radius:var(--r-sm);
+  font-family:var(--font-mono);
+  letter-spacing:.02em;
+}
+
+/* 空数据提示 */
+.ev-raw-empty{
+  padding:36px 22px;
+  text-align:center;
+  color:var(--text-3);
+  font-size:12.5px;
+}
+.ev-raw-empty-icon{
+  font-size:32px;display:block;margin-bottom:8px;opacity:.6;
+}
+.ev-raw-empty-text{
+  font-weight:600;color:var(--text-2);
+  margin-bottom:4px;
+}
+.ev-raw-empty-sub{
+  font-size:11px;color:var(--text-4);
+}
+
+/* footer 操作栏 */
+.evidence-popup-footer{
+  display:flex;gap:8px;align-items:center;
+  padding:12px 22px;
+  background:linear-gradient(180deg,transparent,rgba(15,23,42,.02));
+  border-top:1px solid rgba(15,23,42,.06);
+  flex-shrink:0;
+}
+.evidence-popup-footer .cc-btn{
+  flex:1;font-size:12.5px;padding:8px 14px;justify-content:center;
+}
+.evidence-popup-close{
+  position:absolute;top:12px;right:12px;
+  width:30px;height:30px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(15,23,42,.06);
+  border:none;border-radius:50%;
+  font-size:18px;color:var(--text-3);
+  cursor:pointer;line-height:1;
+  transition:all var(--t-fast);
+  z-index:3;
+}
+.evidence-popup-close:hover{
+  background:rgba(15,23,42,.12);
+  color:var(--text-1);
+  transform:rotate(90deg);
+}
+
+/* 诊疗经过 */
+.cc-clinical{
+  font-size:13px;line-height:1.85;color:var(--text-2);
+  padding:14px 16px;
+  background:linear-gradient(135deg,var(--n-50),#fff);
+  border-left:3px solid var(--p-500);
+  border-radius:0 var(--r-md) var(--r-md) 0;
+  white-space:pre-wrap;
+}
+
+/* 操作栏 */
+.cc-action-bar{
+  display:flex;justify-content:flex-end;gap:var(--s-2);
+  padding:var(--s-3) var(--s-4);
+  background:linear-gradient(135deg,var(--n-50),#fff);
+  border-top:1px solid rgba(15,23,42,.06);
+}
+.cc-btn{
+  padding:8px 16px;border-radius:var(--r-md);
+  font-size:13px;font-weight:700;cursor:pointer;
+  transition:all var(--t-fast) var(--ease-out);
+  border:1px solid rgba(15,23,42,.06);
+  background:#fff;color:var(--text-2);
+  font-family:inherit;display:inline-flex;align-items:center;gap:6px;
+}
+.cc-btn:hover{border-color:var(--p-300);color:var(--p-600);transform:translateY(-1px)}
+.cc-btn-primary{
+  background:var(--grad-primary);color:#fff;border:none;
+  box-shadow:0 4px 12px rgba(37,99,235,.30);
+}
+.cc-btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(37,99,235,.40);
+  color:#fff;border:none;
+}
+.cc-btn-success{
+  background:linear-gradient(135deg,var(--success),#059669);color:#fff;border:none;
+  box-shadow:0 4px 12px rgba(16,185,129,.30);
+}
+.cc-btn-success:hover{transform:translateY(-2px);color:#fff;border:none}
+
+/* 底部 */
+.cc-footer{text-align:center;padding:var(--s-3);color:var(--text-4);font-size:12px}
+.cc-footer strong{color:var(--p-600);font-weight:700}
+
+/* 响应式 */
+@media (max-width:1200px){
+  .cc-stats{grid-template-columns:repeat(2,1fr)}
+  .med-grid{grid-template-columns:1fr}
+  .med-side{position:static;max-height:none}
+}
+@media (max-width:768px){
+  .cc-table{font-size:12px}
+  .cc-table th,.cc-table td{padding:8px}
+  .med-info-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <a class="brand" href="index.html">
+    <div class="brand-mark">⚕</div>
+    <div class="brand-text">慧医疗<small>· 智能病案工作台</small></div>
+  </a>
+  <nav class="nav-tabs">
+    <a class="nav-tab" href="index.html">🏠 总览</a>
+    <a class="nav-tab" href="diagnosis.html">🧠 AI 诊断</a>
+    <a class="nav-tab" href="summary.html">📄 病历生成</a>
+    <a class="nav-tab active" href="coding.html">🔖 智能编码</a>
+  </nav>
+  <div class="header-right">
+    <div class="transparency-badge">
+      <span class="pulse-dot"></span>
+      <span>AI 编码</span>
+    </div>
+    <div class="doctor-info">
+      <div class="doctor-avatar">王</div>
+      <div>
+        <div class="doctor-name">王编码员</div>
+        <div class="doctor-dept">病案室 · 编码员</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 顶部信息条 -->
+  <div class="cc-top">
+    <div class="cc-top-left">
+      <h1>病案疾病诊断信息智能编码 <small>· 首页序号 1585917 · 李明华 · 住院号 20260507001</small></h1>
+      <span class="cc-pill">智能编码 · v2.1</span>
+    </div>
+    <div class="cc-top-actions">
+      <button class="cc-btn cc-btn-success" id="btnFullRecord" data-tip="按 F 打开病历时间线" data-ripple>📋 详细查看病历</button>
+    </div>
+  </div>
+
+  <!-- 4 个 KPI -->
+  <div class="cc-stats">
+    <div class="cc-stat" data-ripple data-tip="本次病案的诊断总数">
+      <div class="cc-stat-icon">📋</div>
+      <div class="cc-stat-content">
+        <div class="cc-stat-value"><span data-counter="7">7</span></div>
+        <div class="cc-stat-label">诊断总数</div>
+      </div>
+    </div>
+    <div class="cc-stat" data-ripple data-tip="AI 与标准编码完全一致">
+      <div class="cc-stat-icon">✓</div>
+      <div class="cc-stat-content">
+        <div class="cc-stat-value"><span data-counter="5">5</span></div>
+        <div class="cc-stat-label">编码匹配</div>
+      </div>
+    </div>
+    <div class="cc-stat" data-ripple data-tip="编码存在差异需关注">
+      <div class="cc-stat-icon">⚠</div>
+      <div class="cc-stat-content">
+        <div class="cc-stat-value"><span data-counter="1">1</span></div>
+        <div class="cc-stat-label">编码不一致</div>
+      </div>
+    </div>
+    <div class="cc-stat" data-ripple data-tip="AI 暂未预测的诊断">
+      <div class="cc-stat-icon">✕</div>
+      <div class="cc-stat-content">
+        <div class="cc-stat-value"><span data-counter="1">1</span></div>
+        <div class="cc-stat-label">AI 未预测</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示 -->
+  <div class="cc-alert">
+    <div class="alert-icon">💡</div>
+    <span>本界面展示 AI 预测的 ICD-10 编码与医生填写的标准编码对比情况。可通过上下箭头调整诊断顺序，绿色按钮可一键追溯证据来源。</span>
+  </div>
+
+  <!-- 两栏布局 -->
+  <div class="med-grid">
+    <!-- 左侧：患者 + 病历（与 diagnosis / summary 一致） -->
+    <div class="med-side">
+      <div class="med-side-head">
+        <span style="font-size:16px;">📋</span>
+        <h2>病历详情</h2>
+      </div>
+      <div class="med-side-body">
+        <div class="med-patient">
+          <div class="med-avatar">李</div>
+          <div>
+            <div class="med-patient-name">李明华</div>
+            <div class="med-patient-tags">
+              <span class="tag dark">男 · 68岁</span>
+              <span class="tag info">心血管内科</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="med-info-row">
+          <div class="med-info-item hl-p"><div class="med-info-label">住院号</div><div class="med-info-value">20260507001</div></div>
+          <div class="med-info-item"><div class="med-info-label">床号</div><div class="med-info-value">3 床</div></div>
+          <div class="med-info-item hl-p"><div class="med-info-label">科室</div><div class="med-info-value">心血管内科</div></div>
+          <div class="med-info-item"><div class="med-info-label">住院天数</div><div class="med-info-value">5 天</div></div>
+          <div class="med-info-item hl-a"><div class="med-info-label">入院日期</div><div class="med-info-value">2026-05-02</div></div>
+          <div class="med-info-item hl-a"><div class="med-info-label">出院日期</div><div class="med-info-value">2026-05-07</div></div>
+          <div class="med-info-item span2"><div class="med-info-label">首页序号</div><div class="med-info-value">1585917</div></div>
+        </div>
+
+        <div class="med-sec">📋 病历文档</div>
+        <div class="med-tabs" id="medTabs">
+          <button class="med-tab active" data-tab="complaint">主诉</button>
+          <button class="med-tab" data-tab="history">现病史</button>
+          <button class="med-tab" data-tab="exam">查体</button>
+          <button class="med-tab" data-tab="labs">检验</button>
+          <button class="med-tab" data-tab="surgery">手术</button>
+          <button class="med-tab" data-tab="discharge">出院</button>
+        </div>
+        <div id="medTabContent" class="med-record-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 右侧：诊断 + 手术 + 经过 + 操作 -->
+    <div class="cc-main">
+      <div class="cc-card">
+        <div class="cc-card-head">
+          <h2>📋 疾病诊断信息</h2>
+          <span class="head-tag">AI 自动匹配 ICD-10</span>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">排序</th>
+              <th>类型</th>
+              <th>AI-ICD10</th>
+              <th>AI 编码名称</th>
+              <th>标准名称</th>
+              <th style="width:90px;">匹配</th>
+              <th>证据链追溯</th>
+            </tr>
+          </thead>
+          <tbody id="ccDiagBody"></tbody>
+        </table>
+        </div>
+      </div>
+
+      <div class="cc-card">
+        <div class="cc-card-head">
+          <h2>🏥 手术操作信息</h2>
+          <span class="head-tag">2 项操作</span>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">序号</th>
+              <th>手术编码</th>
+              <th>手术名称</th>
+              <th>备注</th>
+              <th>证据链追溯</th>
+            </tr>
+          </thead>
+          <tbody id="ccSurgeryBody"></tbody>
+        </table>
+        </div>
+      </div>
+
+      <div class="cc-card">
+        <div class="cc-card-head">
+          <h2>📝 诊疗经过</h2>
+          <span class="head-tag">临床摘要</span>
+        </div>
+        <div style="padding:var(--s-4);">
+          <div class="cc-clinical">患者因"反复胸闷、胸痛1年，加重3天"入院。入院后完善相关检查，明确诊断为冠状动脉粥样硬化性心脏病、高血压病3级、2型糖尿病。给予完善术前准备后，于 2026-05-03 在局麻下行冠状动脉造影术 + PCI 支架植入术，于左前降支中段植入支架 1 枚。术后给予双抗血小板、调脂稳定斑块、控制血压等综合治疗。患者术后恢复良好，胸闷胸痛症状消失，血压控制在 130/80mmHg 左右，血糖控制良好，予以出院。</div>
+        </div>
+      </div>
+
+      <div class="cc-card">
+        <div class="cc-action-bar">
+          <button class="cc-btn" id="btnReset" data-tip="按 R 重置顺序" data-ripple>↺ 重置</button>
+          <button class="cc-btn cc-btn-success" id="btnExport" data-tip="按 X 导出 PDF" data-ripple>📥 导出 PDF</button>
+          <button class="cc-btn cc-btn-primary" id="btnSave" data-tip="按 Ctrl+S 保存" data-ripple>✓ 保存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-footer">
+    数据来源：<strong>AI 智能编码系统 v2.1</strong> · 最后更新：2026-05-07 14:30:00
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-content" style="max-width:720px;">
+    <button class="modal-close" id="modalClose">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   病历数据 · 三页共用
+   ============================================================ */
+const MED_RECORDS = {
+  complaint: [
+    { title:'📝 主诉', sec:'complaint', text:'反复胸闷、胸痛1年，加重3天。', date:'2026-05-02 10:15' }
+  ],
+  history: [
+    { title:'🔍 现病史', sec:'history', text:'患者1年前无明显诱因出现胸闷、胸痛，活动后加重，休息后缓解，未予重视。3天前症状加重，伴呼吸困难，夜间不能平卧，遂来院就诊。门诊以"冠心病"收入院。', date:'2026-05-02 10:15' },
+    { title:'🩺 入院查体', sec:'admission-exam', text:'T 36.5℃，P 88次/分，R 20次/分，BP 150/90mmHg。神志清楚，精神尚可，双肺呼吸音清，未闻及干湿性啰音。心界不大，心率88次/分，律齐，各瓣膜听诊区未闻及杂音。', date:'2026-05-02 10:15' }
+  ],
+  exam: [
+    { title:'🩺 体格检查', sec:'exam', text:'T 36.5℃，P 88次/分，R 20次/分，BP 150/90mmHg。\n神志清楚，精神尚可，双肺呼吸音清，未闻及干湿性啰音。心界不大，心率88次/分，律齐，各瓣膜听诊区未闻及杂音。', date:'2026-05-02 10:15' },
+    { title:'💓 心电图', sec:'ecg', text:'ST 段压低，T 波倒置。提示心肌缺血。', date:'2026-05-02 11:00' },
+    { title:'🖼️ 心脏彩超', sec:'echo', text:'左室舒张功能减退，EF 58%，左室壁厚度正常。', date:'2026-05-02 14:30' }
+  ],
+  labs: [
+    { title:'🧪 血脂五项', sec:'labs-lipid', text:'总胆固醇 6.8 mmol/L ↑\n甘油三酯 1.8 mmol/L ↑\n高密度脂蛋白 1.1 mmol/L\n低密度脂蛋白 4.2 mmol/L ↑', date:'2026-05-05 08:30' },
+    { title:'🩸 血糖检测', sec:'labs-glu', text:'空腹血糖 8.5 mmol/L ↑\n糖化血红蛋白 7.8% ↑', date:'2026-05-05 08:30' },
+    { title:'🔬 肝肾功能', sec:'labs-kidney', text:'肌酐 105 μmol/L\n尿素氮 7.2 mmol/L ↑', date:'2026-05-03 09:00' }
+  ],
+  surgery: [
+    { title:'🫀 冠状动脉造影 + PCI 术', sec:'surgery', text:'于今日在局麻下行冠状动脉造影术，经桡动脉穿刺，置入 6F 动脉鞘管。\n\n【造影结果】\n• 左前降支：近端狭窄 70%，中段狭窄 85%\n• 左回旋支：远端狭窄 60%\n• 右冠状动脉：近端狭窄 50%\n\n【治疗措施】于左前降支中段植入支架 1 枚，术后造影显示血流通畅，无残余狭窄。', date:'2026-05-03 14:30' }
+  ],
+  discharge: [
+    { title:'✅ 出院评估', sec:'discharge', text:'患者李明华，男，68岁，因"冠心病"入院，行 PCI 术后恢复良好，现病情稳定，准予出院。\n\n【出院诊断】\n1. 冠状动脉粥样硬化性心脏病\n2. 高血压病3级（很高危）\n3. 2型糖尿病\n\n【出院医嘱】\n1. 继续遵医嘱服药\n2. 定期复查血脂、血糖\n3. 低盐低脂饮食，适量运动\n4. 不适随诊', date:'2026-05-07 09:00' }
+  ]
+};
+
+const MED_RECORDS_LABEL={
+  complaint:'主诉',history:'现病史',exam:'查体报告',labs:'检验报告',surgery:'手术记录',discharge:'出院小结'
+};
+const MED_RECORDS_ICON={
+  complaint:'📝',history:'🔍',exam:'🩺',labs:'🧪',surgery:'🫀',discharge:'✅'
+};
+
+/* 诊断表数据（已调整与 diagnosis/summary 一致的患者） */
+const DIAG_DATA = [
+  { main:true, aiCode:'I25.100', aiName:'冠状动脉粥样硬化性心脏病', std:'冠状动脉粥样硬化性心脏病', status:'编码一致', cls:'match', ev:'冠脉造影显示左前降支狭窄 85%', evSec:'surgery', evList:[
+    {sec:'主诉', time:'2026-04-28 09:15', text:'患者男性，58 岁，因"反复胸闷、胸痛 1 年，加重 1 周"入院。', tags:['#胸痛','#心绞痛']},
+    {sec:'体格检查', time:'2026-04-28 09:30', text:'双肺呼吸音清，心界不大，心率 78 次/分，律齐，各瓣膜听诊区未闻及病理性杂音。', tags:['#心肺查体']},
+    {sec:'心电图', time:'2026-04-28 10:00', text:'窦性心律，V4-V6 导联 ST 段压低 0.1-0.2 mV，T 波倒置。', tags:['#ST段压低','#T波倒置']},
+    {sec:'冠脉造影', time:'2026-05-03 14:20', text:'左前降支（LAD）中段狭窄 85%，右冠状动脉（RCA）狭窄 30%，TIMI 血流 3 级。', tags:['#LAD 85%','#RCA 30%']}
+  ]},
+  { main:false, aiCode:'I10.x00', aiName:'高血压病3级（很高危）', std:'高血压病3级（很高危）', status:'编码一致', cls:'match', ev:'入院血压 150/90mmHg，高血压病史15年', evSec:'exam', evList:[
+    {sec:'体格检查', time:'2026-04-28 09:30', text:'入院时血压 150/90 mmHg，最高 170/105 mmHg，复测仍高于正常。', tags:['#BP 150/90','#BPmax 170/105']},
+    {sec:'既往史', time:'2026-04-28 11:00', text:'高血压病史 15 年，最高血压 180/110 mmHg，长期口服苯磺酸氨氯地平 5 mg qd。', tags:['#15年史','#最高 180/110']}
+  ]},
+  { main:false, aiCode:'E11.900', aiName:'2型糖尿病', std:'2型糖尿病', status:'编码一致', cls:'match', ev:'空腹血糖 8.5mmol/L，糖化血红蛋白 7.8%', evSec:'labs-glu', evList:[
+    {sec:'化验·血糖', time:'2026-04-28 07:00', text:'空腹血糖 8.5 mmol/L，餐后 2h 血糖 13.2 mmol/L。', tags:['#FBG 8.5','#2hPG 13.2']},
+    {sec:'化验·糖化', time:'2026-04-29 09:00', text:'糖化血红蛋白（HbA1c）7.8%。', tags:['#HbA1c 7.8%']},
+    {sec:'既往史', time:'2026-04-28 11:00', text:'2 型糖尿病史 5 年，长期口服二甲双胍 0.5 g bid。', tags:['#5年史','#二甲双胍']}
+  ]},
+  { main:false, aiCode:'E78.500', aiName:'血脂异常', std:'血脂异常', status:'编码一致', cls:'match', ev:'总胆固醇 6.8 mmol/L，LDL-C 4.2 mmol/L', evSec:'labs-lipid', evList:[
+    {sec:'化验·血脂', time:'2026-04-29 09:30', text:'总胆固醇 6.8 mmol/L，甘油三酯 2.3 mmol/L，LDL-C 4.2 mmol/L，HDL-C 0.9 mmol/L。', tags:['#TC 6.8','#TG 2.3','#LDL 4.2','#HDL 0.9']}
+  ]},
+  { main:false, aiCode:'', aiName:'-', std:'肝功能异常', status:'AI 未预测', cls:'miss', ev:'', evSec:null, evList:[] },
+  { main:false, aiCode:'I70.900', aiName:'动脉粥样硬化', std:'动脉粥样硬化', status:'编码一致', cls:'match', ev:'心脏彩超提示主动脉硬化', evSec:'echo', evList:[
+    {sec:'心脏彩超', time:'2026-04-30 15:00', text:'主动脉壁回声增强，提示主动脉硬化；二尖瓣少量反流；EF 58%。', tags:['#主动脉硬化','#EF 58%']}
+  ]},
+  { main:false, aiCode:'I50.900', aiName:'心功能不全', std:'-', status:'编码不一致', cls:'diff', ev:'心电图 T 波倒置', evSec:'ecg', evList:[
+    {sec:'心电图', time:'2026-04-28 10:00', text:'V4-V6 导联 T 波倒置。', tags:['#T波倒置']},
+    {sec:'化验·心衰', time:'2026-04-29 11:00', text:'NT-proBNP 850 pg/mL（参考值 < 125）。', tags:['#NT-proBNP 850']}
+  ]}
+];
+
+/* 手术表数据 */
+const SURGERY_DATA = [
+  { idx:1, code:'88.5700', name:'冠状动脉造影术', note:'局麻 · 经桡动脉', ev:'手术记录：经桡动脉穿刺，置入 6F 动脉鞘管', evSec:'surgery', evList:[
+    {sec:'手术记录', time:'2026-05-03 14:20', text:'在导管室，局麻下经右侧桡动脉穿刺，置入 6F 动脉鞘管，分别行左、右冠状动脉造影。', tags:['#经桡动脉','#6F鞘管']},
+    {sec:'术中发现', time:'2026-05-03 14:35', text:'左前降支中段狭窄 85%，右冠状动脉狭窄 30%，TIMI 血流 3 级。', tags:['#LAD 85%','#RCA 30%','#TIMI 3']}
+  ]},
+  { idx:2, code:'36.0600', name:'经皮冠状动脉支架植入术 (PCI)', note:'LAD 中段支架 1 枚', ev:'术中于左前降支中段植入支架 1 枚', evSec:'surgery', evList:[
+    {sec:'手术记录', time:'2026-05-03 15:10', text:'沿导引导丝送入药物洗脱支架至左前降支中段，扩张释放，支架贴壁良好，无残余狭窄。', tags:['#药物支架','#LAD中段','#无残余狭窄']},
+    {sec:'术中用药', time:'2026-05-03 15:00', text:'普通肝素 8000 U iv，替罗非班 10 μg/kg 负荷量 iv。', tags:['#肝素 8000U','#替罗非班']}
+  ]}
+];
+
+/* 工具 */
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='toast show';
+  t.innerHTML=`<span class="toast-icon">✓</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2200);
+}
+function openModal(html){
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active')}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* 病历 Tab 渲染 */
+function renderMedTab(key){
+  const data=MED_RECORDS[key]||[];
+  document.getElementById('medTabContent').innerHTML=data.map(s=>
+    `<div class="med-record-section-title">${s.title}</div><div class="med-record" data-section="${s.sec}">${s.text}</div>`
+  ).join('');
+}
+document.getElementById('medTabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.med-tab');
+  if(!btn)return;
+  const key=btn.dataset.tab;
+  document.querySelectorAll('.med-tab').forEach(b=>b.classList.toggle('active',b===btn));
+  renderMedTab(key);
+});
+
+/* 详细查看病历 → 模态：时间线 → 点击查看具体病历 */
+function showMedDetail(key){
+  const rec=MED_RECORDS[key];
+  if(!rec)return;
+  const html=rec.map(s=>`<div class="med-record-section-title" style="margin-top:14px;">${s.title} <span style="font-size:11px;font-weight:500;color:var(--text-3);margin-left:6px;">${s.date||''}</span></div><div class="med-record">${s.text}</div>`).join('');
+  openModal(`
+    <h2 class="modal-title">📄 ${MED_RECORDS_LABEL[key]||'病历详情'}</h2>
+    <p class="modal-subtitle">李明华 · 住院病历</p>
+    <div style="max-height:60vh;overflow-y:auto;">${html}</div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="modal-btn modal-btn-secondary" id="recBack">返回时间线</button>
+      <button class="modal-btn modal-btn-primary" id="recClose">关闭</button>
+    </div>
+  `);
+  document.getElementById('recClose').addEventListener('click',closeModal);
+  document.getElementById('recBack').addEventListener('click',showFullRecord);
+}
+function showFullRecord(){
+  const order=['complaint','history','exam','labs','surgery','discharge'];
+  const list=order.filter(k=>MED_RECORDS[k]).map(k=>{
+    const rec=MED_RECORDS[k][0];
+    return `<div class="timeline-item" data-rk="${k}" style="cursor:pointer;">
+      <div class="timeline-icon">${MED_RECORDS_ICON[k]||'📄'}</div>
+      <div class="timeline-content">
+        <div class="timeline-title">${MED_RECORDS_LABEL[k]}</div>
+        <div class="timeline-time">${rec.date||''}</div>
+      </div>
+    </div>`;
+  }).join('');
+  openModal(`
+    <h2 class="modal-title">📋 详细查看病历</h2>
+    <p class="modal-subtitle">李明华 · 住院病历时间线 · 共 ${order.filter(k=>MED_RECORDS[k]).length} 份</p>
+    <div class="med-record-timeline">${list}</div>
+  `);
+  document.querySelectorAll('[data-rk]').forEach(el=>{
+    el.addEventListener('click',()=>showMedDetail(el.dataset.rk));
+  });
+}
+document.getElementById('btnFullRecord').addEventListener('click',showFullRecord);
+
+/* 证据高亮 */
+function highlightEvidence(sec){
+  let target=document.querySelector(`.med-record[data-section="${sec}"]`);
+  if(!target){
+    document.querySelector('.med-tab[data-tab="history"]').click();
+    setTimeout(()=>{
+      target=document.querySelector(`.med-record[data-section="${sec}"]`);
+      if(target)doHighlight(target);
+    },150);
+  }else{
+    doHighlight(target);
+  }
+}
+function doHighlight(target){
+  document.querySelectorAll('.med-record.highlight').forEach(el=>el.classList.remove('highlight'));
+  target.scrollIntoView({behavior:'smooth',block:'center'});
+  void target.offsetWidth;
+  target.classList.add('highlight');
+  setTimeout(()=>target.classList.remove('highlight'),2400);
+}
+
+/* ============ 渲染：诊断表（支持拖拽排序） ============ */
+let diagOrder=[0,1,2,3,4,5,6];
+let dragSrcIdx=null;
+function renderDiag(){
+  const body=document.getElementById('ccDiagBody');
+  body.innerHTML=diagOrder.map((origIdx,i)=>{
+    const d=DIAG_DATA[origIdx];
+    const rowCls=[d.main?'primary':'',!d.aiCode||d.cls==='miss'?'unmatched':''].filter(Boolean).join(' ');
+    const upDis=i===0?'disabled':'';
+    const downDis=i===diagOrder.length-1?'disabled':'';
+    const codeHtml=d.aiCode?`<span class="cc-code">${d.aiCode}</span>`:'<span style="color:var(--text-4);">-</span>';
+    const nameHtml=d.aiName||'<span style="color:var(--text-4);">-</span>';
+    const stdHtml=d.std||'<span style="color:var(--text-4);">-</span>';
+    /* 置信度（来自匹配状态） */
+    const conf=d.cls==='match'?'high':d.cls==='partial'?'medium':d.cls==='miss'?'low':'high';
+    const score=d.cls==='match'?98:d.cls==='partial'?85:d.cls==='miss'?60:90;
+    return `<tr class="${rowCls} row-drag" draggable="true" data-idx="${i}"
+      data-ev-name="${d.aiName||d.std||'(无 AI 预测)'}"
+      data-ev-sec="${d.evSec||''}"
+      data-ev="${d.ev||'暂无证据'}"
+      data-ai-code="${d.aiCode||''}"
+      data-std="${d.std||''}"
+      data-status="${d.status}"
+      data-cls="${d.cls}"
+      data-confidence="${conf}"
+      data-score="${score}">
+      <td><div class="cc-move">
+        <button class="cc-mini" data-idx="${i}" data-dir="up" ${upDis} title="上移 (或拖拽行)">↑</button>
+        <button class="cc-mini" data-idx="${i}" data-dir="down" ${downDis} title="下移 (或拖拽行)">↓</button>
+        <span class="cc-move-grip" style="margin-left:4px;color:var(--text-4);cursor:grab;font-size:14px;" title="按住拖拽">⋮⋮</span>
+      </div></td>
+      <td><span class="cc-dx-type ${d.main?'main':''}">${d.main?'主要诊断':'其他诊断'}</span></td>
+      <td class="cc-ev-trigger" title="悬停查看证据链追溯">${codeHtml}<span class="cc-ev-corner">⛓</span></td>
+      <td class="cc-ev-trigger" title="悬停查看证据链追溯">${nameHtml}<span class="cc-ev-corner">⛓</span></td>
+      <td>${stdHtml}</td>
+      <td><span class="cc-badge ${d.cls}">${d.status}</span></td>
+      <td class="cc-ev-hint-cell"><span class="cc-ev-hint">编码/名称列悬停</span></td>
+    </tr>`;
+  }).join('');
+  bindDragEvents();
+  bindEvidenceHover();
+}
+
+/* 拖拽排序 */
+function bindDragEvents(){
+  const rows=document.querySelectorAll('#ccDiagBody tr.row-drag');
+  rows.forEach(tr=>{
+    tr.addEventListener('dragstart',e=>{
+      dragSrcIdx=+tr.dataset.idx;
+      tr.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';
+      try{e.dataTransfer.setData('text/plain',dragSrcIdx)}catch(_){}
+    });
+    tr.addEventListener('dragend',()=>{
+      tr.classList.remove('dragging');
+      document.querySelectorAll('#ccDiagBody tr').forEach(r=>r.classList.remove('drag-over-top','drag-over-bottom'));
+    });
+    tr.addEventListener('dragover',e=>{
+      e.preventDefault();
+      e.dataTransfer.dropEffect='move';
+      const rect=tr.getBoundingClientRect();
+      const half=rect.top+rect.height/2;
+      tr.classList.toggle('drag-over-top',e.clientY<half);
+      tr.classList.toggle('drag-over-bottom',e.clientY>=half);
+    });
+    tr.addEventListener('dragleave',()=>{
+      tr.classList.remove('drag-over-top','drag-over-bottom');
+    });
+    tr.addEventListener('drop',e=>{
+      e.preventDefault();
+      const targetIdx=+tr.dataset.idx;
+      if(dragSrcIdx===null||targetIdx===dragSrcIdx)return;
+      const rect=tr.getBoundingClientRect();
+      const half=rect.top+rect.height/2;
+      const before=e.clientY<half;
+      const arr=[...diagOrder];
+      const [moved]=arr.splice(dragSrcIdx,1);
+      let insertIdx=targetIdx-(!before&&dragSrcIdx<targetIdx?1:0);
+      if(before&&dragSrcIdx<targetIdx)insertIdx=targetIdx-1;
+      if(!before&&dragSrcIdx>targetIdx)insertIdx=targetIdx+1;
+      if(!before&&dragSrcIdx<targetIdx)insertIdx=targetIdx;
+      arr.splice(insertIdx,0,moved);
+      diagOrder=arr;
+      renderDiag();
+      showToast('已调整诊断顺序');
+      dragSrcIdx=null;
+    });
+    /* 双击行：显示证据详情 */
+    tr.addEventListener('dblclick',e=>{
+      // 避免在按钮上双击时触发
+      if(e.target.closest('button,.cc-evidence'))return;
+      const d=DIAG_DATA[diagOrder[+tr.dataset.idx]];
+      showDiagDetail(d);
+    });
+  });
+}
+
+function showDiagDetail(d){
+  if(!d)return;
+  openModal(`
+    <h2 class="modal-title">${d.aiName||'(无 AI 预测)'}</h2>
+    <p class="modal-subtitle">${d.main?'主要诊断':'其他诊断'} · ${d.status}</p>
+    <div style="background:linear-gradient(135deg,var(--n-50),#fff);padding:18px;border-radius:var(--r-lg);border:1px solid rgba(15,23,42,.04);line-height:1.9;font-size:13px;">
+      <div style="display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;">
+        <div style="color:var(--text-3);">AI 编码</div><div><code style="background:var(--p-50);color:var(--p-600);padding:2px 8px;border-radius:var(--r-sm);font-family:var(--font-mono);">${d.aiCode||'—'}</code></div>
+        <div style="color:var(--text-3);">AI 名称</div><div style="font-weight:700;color:var(--text-1);">${d.aiName||'—'}</div>
+        <div style="color:var(--text-3);">标准名称</div><div style="font-weight:700;color:var(--text-1);">${d.std||'—'}</div>
+        <div style="color:var(--text-3);">匹配状态</div><div><span class="cc-badge ${d.cls}">${d.status}</span></div>
+        <div style="color:var(--text-3);">证据描述</div><div style="color:var(--text-2);">${d.ev||'暂无证据'}</div>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="modal-btn modal-btn-primary" id="diagClose" style="max-width:200px;margin:0 auto;">关闭</button>
+    </div>
+  `);
+  document.getElementById('diagClose').addEventListener('click',closeModal);
+}
+
+/* ============ 渲染：手术表 ============ */
+function renderSurgery(){
+  const body=document.getElementById('ccSurgeryBody');
+  body.innerHTML=SURGERY_DATA.map(s=>`
+    <tr
+      data-ev-name="${s.name}"
+      data-ev-sec="${s.evSec||''}"
+      data-ev="${s.ev||'暂无证据'}"
+      data-ai-code="${s.code}"
+      data-std="${s.note||''}"
+      data-status="匹配"
+      data-cls="match"
+      data-confidence="high"
+      data-score="95">
+      <td><span class="cc-badge match" style="background:linear-gradient(135deg,var(--p-500),var(--p-700));color:#fff;border:none;">${s.idx}</span></td>
+      <td class="cc-ev-trigger" title="悬停查看证据链追溯"><span class="cc-code">${s.code}</span><span class="cc-ev-corner">⛓</span></td>
+      <td class="cc-ev-trigger" title="悬停查看证据链追溯">${s.name}<span class="cc-ev-corner">⛓</span></td>
+      <td><span class="tag dark">${s.note}</span></td>
+      <td class="cc-ev-hint-cell"><span class="cc-ev-hint">编码/名称列悬停</span></td>
+    </tr>
+  `).join('');
+  bindEvidenceHover();
+}
+
+/* 诊断表事件代理 */
+document.getElementById('ccDiagBody').addEventListener('click',e=>{
+  const evEl=e.target.closest('.cc-evidence[data-ev]');
+  if(evEl&&evEl.dataset.ev){highlightEvidence(evEl.dataset.ev);return;}
+  const btn=e.target.closest('.cc-mini');
+  if(!btn)return;
+  const idx=+btn.dataset.idx;
+  const dir=btn.dataset.dir;
+  if(dir==='up'&&idx>0)[diagOrder[idx-1],diagOrder[idx]]=[diagOrder[idx],diagOrder[idx-1]];
+  else if(dir==='down'&&idx<diagOrder.length-1)[diagOrder[idx+1],diagOrder[idx]]=[diagOrder[idx],diagOrder[idx+1]];
+  else return;
+  renderDiag();
+  showToast('诊断顺序已调整');
+});
+
+/* 手术表证据 */
+document.getElementById('ccSurgeryBody').addEventListener('click',e=>{
+  const evEl=e.target.closest('.cc-evidence[data-ev]');
+  if(evEl&&evEl.dataset.ev)highlightEvidence(evEl.dataset.ev);
+});
+
+/* ===== 证据链追溯 · 居中 modal 悬浮卡 ===== */
+/* 背景遮罩 */
+const ccEvBackdrop=document.createElement('div');
+ccEvBackdrop.className='evidence-backdrop';
+ccEvBackdrop.id='ccEvidenceBackdrop';
+document.body.appendChild(ccEvBackdrop);
+
+/* 主体 modal */
+const ccEvPopup=document.createElement('div');
+ccEvPopup.className='evidence-popup';
+ccEvPopup.id='ccEvidencePopup';
+ccEvPopup.innerHTML=`
+  <button class="evidence-popup-close" id="ccEvPopupClose" aria-label="关闭">×</button>
+  <div class="evidence-popup-header">
+    <div class="evidence-popup-icon">⛓</div>
+    <div class="evidence-popup-title">
+      <div class="evidence-popup-name" id="ccEvPopupName">—</div>
+      <div class="evidence-popup-code" id="ccEvPopupCode">—</div>
+    </div>
+    <div class="evidence-popup-score">
+      <div class="evidence-popup-score-num" id="ccEvPopupScore">—</div>
+      <div class="evidence-popup-score-label">匹配度</div>
+    </div>
+  </div>
+  <div class="evidence-popup-body" id="ccEvPopupBody"></div>
+  <div class="evidence-popup-footer">
+    <button class="cc-btn" id="ccEvPopupLink">↩ 联动病历</button>
+    <button class="cc-btn cc-btn-success" id="ccEvPopupAccept">✓ 采纳 AI 编码</button>
+    <button class="cc-btn cc-btn-primary" id="ccEvPopupDetail">查看完整详情 →</button>
+  </div>
+`;
+document.body.appendChild(ccEvPopup);
+
+let ccActiveCell=null;
+let ccHideTimer=null;
+
+function renderCcEvPopup(row){
+  const name=row.dataset.evName||'(无 AI 预测)';
+  const aiCode=row.dataset.aiCode||'';
+  const std=row.dataset.std||'';
+  const cls=row.dataset.cls||'match';
+  const conf=row.dataset.confidence||'high';
+  const score=row.dataset.score||'--';
+  const status=row.dataset.status||'—';
+  /* 通过 data-idx 找回原始 DIAG_DATA / SURGERY_DATA 中的 evList */
+  const idx=+row.dataset.idx;
+  const origDiag=Number.isFinite(idx)?DIAG_DATA[diagOrder[idx]]:null;
+  const origSurg=!origDiag?SURGERY_DATA.find(s=>s.name===row.dataset.evName):null;
+  const evList=(origDiag&&origDiag.evList)||(origSurg&&origSurg.evList)||[];
+  /* 头部 */
+  ccEvPopup.dataset.conf=conf;
+  ccEvPopup.querySelector('.evidence-popup-name').textContent=name;
+  const statusText=cls==='match'?'✓ 全匹配':cls==='partial'?'⚠ 部分匹配':cls==='diff'?'✕ 编码不一致':'✕ AI 未预测';
+  ccEvPopup.querySelector('.evidence-popup-code').innerHTML=
+    (aiCode?`<code>${aiCode}</code>`:'<code>—</code>')+
+    `<span class="status-tag ${cls}">${statusText}</span>`+
+    `<span style="color:var(--text-4);">·</span>`+
+    `<span>${status}</span>`;
+  ccEvPopup.querySelector('.evidence-popup-score-num').textContent=score+'%';
+  /* body 内容：只渲染原始病历证据 */
+  const bodyEl=ccEvPopup.querySelector('.evidence-popup-body');
+  if(!evList||evList.length===0){
+    /* 空数据：友好提示 */
+    bodyEl.innerHTML=`<div class="ev-raw-empty">
+      <span class="ev-raw-empty-icon">📋</span>
+      <div class="ev-raw-empty-text">暂无原始病历证据</div>
+      <div class="ev-raw-empty-sub">该诊断在病历中未匹配到直接证据记录</div>
+    </div>`;
+    return;
+  }
+  const cards=evList.map(e=>{
+    const tags=e.tags&&e.tags.length>0
+      ?`<div class="ev-raw-tags">${e.tags.map(t=>`<span class="ev-raw-tag">${t}</span>`).join('')}</div>`
+      :'';
+    return `<div class="ev-raw-card" data-kind="${e.sec}">
+      <div class="ev-raw-header">
+        <span class="ev-raw-sec">� ${e.sec}</span>
+        <span class="ev-raw-time">${e.time}</span>
+      </div>
+      <p class="ev-raw-text">${e.text}</p>
+      ${tags}
+    </div>`;
+  }).join('');
+  bodyEl.innerHTML=`<div class="evidence-popup-section-head">📋 原始病历证据<span class="ev-count">${evList.length} 段</span></div>${cards}`;
+}
+
+function showCcEvPopup(cell){
+  if(ccHideTimer){clearTimeout(ccHideTimer);ccHideTimer=null}
+  const row=cell.closest('tr');
+  if(!row)return;
+  renderCcEvPopup(row);
+  ccEvPopup.classList.add('active');
+  ccEvBackdrop.classList.add('active');
+  if(ccActiveCell&&ccActiveCell!==cell)ccActiveCell.classList.remove('is-ev-active');
+  ccActiveCell=cell;
+  cell.classList.add('is-ev-active');
+}
+
+function hideCcEvPopup(){
+  if(ccHideTimer)clearTimeout(ccHideTimer);
+  ccHideTimer=setTimeout(()=>{
+    ccEvPopup.classList.remove('active');
+    ccEvBackdrop.classList.remove('active');
+    if(ccActiveCell){
+      ccActiveCell.classList.remove('is-ev-active');
+      ccActiveCell=null;
+    }
+  },200);
+}
+
+/* 绑定：所有 cc-ev-trigger 单元格（编码列/名称列）hover 触发 */
+function bindEvidenceHover(){
+  document.querySelectorAll('.cc-ev-trigger').forEach(cell=>{
+    if(cell._evBound)return;
+    cell._evBound=true;
+    cell.addEventListener('mouseenter',()=>showCcEvPopup(cell));
+    cell.addEventListener('mouseleave',()=>hideCcEvPopup());
+  });
+}
+
+/* popup 内部事件 */
+ccEvPopup.addEventListener('mouseenter',()=>{
+  if(ccHideTimer){clearTimeout(ccHideTimer);ccHideTimer=null}
+});
+ccEvPopup.addEventListener('mouseleave',()=>hideCcEvPopup());
+/* 点击遮罩关闭 */
+ccEvBackdrop.addEventListener('click',hideCcEvPopup);
+ccEvPopup.querySelector('#ccEvPopupClose').addEventListener('click',hideCcEvPopup);
+ccEvPopup.querySelector('#ccEvPopupLink').addEventListener('click',()=>{
+  if(!ccActiveCell)return;
+  const row=ccActiveCell.closest('tr');
+  if(!row)return;
+  const sec=row.dataset.evSec;
+  if(sec)highlightEvidence(sec);
+  hideCcEvPopup();
+  showToast('已联动至病历侧栏','info');
+});
+ccEvPopup.querySelector('#ccEvPopupAccept').addEventListener('click',()=>{
+  if(!ccActiveCell)return;
+  const row=ccActiveCell.closest('tr');
+  if(!row)return;
+  showToast('已采纳 AI 编码：'+row.dataset.evName,'success');
+  hideCcEvPopup();
+});
+ccEvPopup.querySelector('#ccEvPopupDetail').addEventListener('click',()=>{
+  if(!ccActiveCell)return;
+  const row=ccActiveCell.closest('tr');
+  if(!row)return;
+  const idx=+row.dataset.idx;
+  if(Number.isFinite(idx)){
+    const d=DIAG_DATA[diagOrder[idx]];
+    if(d)showDiagDetail(d);
+  }
+  hideCcEvPopup();
+});
+
+/* ESC 关闭 */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&ccEvPopup.classList.contains('active'))hideCcEvPopup();
+});
+/* 滚动/缩放关闭 */
+window.addEventListener('scroll',()=>{
+  if(ccEvPopup.classList.contains('active'))hideCcEvPopup();
+},{passive:true});
+window.addEventListener('resize',()=>{
+  if(ccEvPopup.classList.contains('active'))hideCcEvPopup();
+});
+
+/* 重置 */
+document.getElementById('btnReset').addEventListener('click',()=>{
+  diagOrder=[0,1,2,3,4,5,6];
+  renderDiag();
+  showToast('已重置为初始数据');
+});
+
+/* 导出 */
+document.getElementById('btnExport').addEventListener('click',()=>{
+  openModal(`
+    <h2 class="modal-title">📥 导出 PDF</h2>
+    <p class="modal-subtitle">演示说明</p>
+    <div style="background:linear-gradient(135deg,var(--n-50),#fff);padding:20px;border-radius:var(--r-lg);border:1px solid rgba(15,23,42,.04);line-height:1.9;font-size:13.5px;color:var(--text-2);">
+      在实际系统中，此处会：<br>
+      <strong>1️⃣ 生成 PDF 编码对照表</strong><br>
+      <strong>2️⃣ 附医院抬头与编码员签章</strong><br>
+      <strong>3️⃣ 上传至病案归档系统</strong><br>
+      <strong>4️⃣ 支持下载与打印</strong>
+    </div>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="modal-btn modal-btn-primary" id="okBtn" style="max-width:200px;margin:0 auto;">我知道了</button>
+    </div>
+  `);
+  document.getElementById('okBtn').addEventListener('click',closeModal);
+});
+
+/* 保存 */
+document.getElementById('btnSave').addEventListener('click',()=>{
+  showToast('诊断顺序和修改已保存');
+});
+
+/* 初始化 */
+renderMedTab('history');
+renderDiag();
+renderSurgery();
+
+/* ============================================================
+   交互增强
+   ============================================================ */
+window.KBD_SHORTCUTS=[
+  {keys:['F'],desc:'详细查看病历'},
+  {keys:['R'],desc:'重置诊断顺序'},
+  {keys:['Ctrl','S'],desc:'保存修改'},
+  {keys:['X'],desc:'导出 PDF'},
+  {keys:['D'],desc:'双击行查看证据详情'},
+  {keys:['?'],desc:'显示快捷键浮窗'},
+  {keys:['Esc'],desc:'关闭弹窗'}
+];
+
+/* 自定义键位：R 重置 / X 导出 / D 默认主诊断详情 */
+document.addEventListener('keydown',e=>{
+  const inInput=e.target.matches('input,textarea,[contenteditable]');
+  if(inInput||e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='r'){e.preventDefault();document.getElementById('btnReset').click()}
+  else if(k==='x'){e.preventDefault();document.getElementById('btnExport').click()}
+  else if(k==='d'){
+    e.preventDefault();
+    const first=DIAG_DATA[diagOrder[0]];
+    showDiagDetail(first);
+  }
+});
+
+/* 表头排序提示 */
+document.querySelectorAll('.cc-table th').forEach(th=>{
+  th.style.cursor='help';
+  th.setAttribute('data-tip',th.textContent.trim()+'（支持拖拽行 / 双击查看证据）');
+});
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

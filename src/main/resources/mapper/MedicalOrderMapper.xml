@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.MedicalOrderMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="MedicalOrderResultMap" type="com.medical.record.entity.TempMedicalOrders">
+        <id column="patId" property="patId" />
+        <result column="operationOrderTime" property="operationOrderTime" />
+        <result column="operationOrderContent" property="operationOrderContent" />
+    </resultMap>
+
+    <!-- SQL Server版本 -->
+    <select id="selectMedicalOrdersBySyxhList" resultMap="MedicalOrderResultMap" databaseId="sqlserver">
+        SELECT
+        syxh AS patId,
+        ypmc AS operationOrderContent,
+        lrrq AS operationOrderTime
+        FROM (
+        SELECT syxh, ypmc, lrrq,yzlb
+        FROM [THIS4].dbo.BQ_LSYZK (NOLOCK)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 2
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq,yzlb
+        FROM [THIS4_HIS].dbo.BQ_NLSYZK (NOLOCK)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 2
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq,yzlb
+        FROM [THIS4_HIS].dbo.BQ_NCQYZK (NOLOCK)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 4
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq,yzlb
+        FROM [THIS4].dbo.VW_LSYZK (NOLOCK)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 2
+
+
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq,yzlb
+        FROM  [THIS4].dbo.VW_CQYZK (NOLOCK)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 4
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq,yzlb
+        FROM [THIS4].dbo.BQ_CQYZK (NOLOCK)
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 4
+        ) AS t
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzlb IN ('0', '2', '12','9')
+        AND ypmc NOT LIKE '停%'
+        AND ypmc NOT LIKE '取消%'
+        GROUP BY syxh, ypmc, lrrq;
+    </select>
+
+    <!-- H2版本 -->
+    <select id="selectMedicalOrdersBySyxhList" resultMap="MedicalOrderResultMap" databaseId="h2">
+        SELECT
+        syxh AS patId,
+        ypmc AS operationOrderContent,
+        lrrq AS operationOrderTime
+        FROM (
+        SELECT syxh, ypmc, lrrq, yzlb
+        FROM "CISDB_dbo".BQ_LSYZK
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 2
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq, yzlb
+        FROM "CISDB_dbo".VW_LSYZK
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 2
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq, yzlb
+        FROM "CISDB_dbo".VW_CQYZK
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 4
+
+        UNION ALL
+
+        SELECT syxh, ypmc, lrrq, yzlb
+        FROM "CISDB_dbo".BQ_CQYZK
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzzt = 4
+        ) AS t
+        WHERE syxh IN
+        <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">
+            #{syxh}
+        </foreach>
+        AND yzlb IN ('0', '2', '12','9')
+        AND ypmc NOT LIKE '停%'
+        AND ypmc NOT LIKE '取消%'
+        GROUP BY syxh, ypmc, lrrq;
+    </select>
+
+
+<!--        <select id="selectMedicalOrdersBySyxhList" resultMap="MedicalOrderResultMap">-->
+<!--            select syxh patId , ksrq operationOrderTime, yznr operationOrderContent-->
+<!--            from   BQ_NLSYZK-->
+<!--            where yzlb = '2'   and  syxh in-->
+<!--            <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">-->
+<!--                #{syxh}-->
+<!--            </foreach>-->
+<!--        </select>-->
+
+
+<!--    SELECT  syxh as patId , operationOrderContent-->
+<!--    FROM (-->
+<!--    SELECT syxh, ypmc AS operationOrderContent-->
+<!--    FROM BQ_LSYZK (NOLOCK)-->
+<!--    WHERE syxh IN-->
+<!--    <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">-->
+<!--        #{syxh}-->
+<!--    </foreach>-->
+<!--    AND yzlb NOT IN ('0','6','7')-->
+<!--    AND yzzt = 2-->
+<!--    AND ypmc NOT LIKE '停%'-->
+<!--    AND ypmc NOT LIKE '取消%'-->
+
+<!--    UNION ALL-->
+
+<!--    SELECT syxh, ypmc AS operationOrderContent-->
+<!--    FROM VW_LSYZK (NOLOCK)-->
+<!--    WHERE syxh IN-->
+<!--    <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">-->
+<!--        #{syxh}-->
+<!--    </foreach>-->
+<!--    AND yzlb NOT IN ('0','6','7')-->
+<!--    AND yzzt = 2-->
+<!--    AND ypmc NOT LIKE '停%'-->
+<!--    AND ypmc NOT LIKE '取消%'-->
+
+<!--    UNION ALL-->
+
+<!--    SELECT syxh, ypmc AS operationOrderContent-->
+<!--    FROM VW_CQYZK (NOLOCK)-->
+<!--    WHERE syxh IN-->
+<!--    <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">-->
+<!--        #{syxh}-->
+<!--    </foreach>-->
+<!--    AND yzlb NOT IN ('0','6','7')-->
+<!--    AND yzzt = 4-->
+<!--    AND ypmc NOT LIKE '停%'-->
+<!--    AND ypmc NOT LIKE '取消%'-->
+
+<!--    UNION ALL-->
+
+<!--    SELECT syxh, ypmc AS operationOrderContent-->
+<!--    FROM BQ_CQYZK (NOLOCK)-->
+<!--    WHERE syxh IN-->
+<!--    <foreach collection="syxhList" item="syxh" open="(" separator="," close=")">-->
+<!--        #{syxh}-->
+<!--    </foreach>-->
+<!--    AND yzlb NOT IN ('0','6','7')-->
+<!--    AND yzzt = 4-->
+<!--    AND ypmc NOT LIKE '停%'-->
+<!--    AND ypmc NOT LIKE '取消%'-->
+<!--    ) AS merged_orders-->
+</mapper>

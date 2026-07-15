@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.PathologyReportMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="PathologyReportResultMap" type="com.medical.record.entity.RisResults">
+<!--        <id column="patId" property="patId" />-->
+<!--        <result column="itemName" property="itemName" />-->
+<!--        <result column="itemResult" property="itemResult" />-->
+
+        <id column="patId" property="patId"/>
+        <result column="itemName" property="itemName"/>
+        <result column="itemResult" property="itemResult"/>
+        <result column="reportTime" property="reportTime"/>
+        <result column="checkView" property="checkView"/>
+        <result column="checkPart" property="checkPart"/>
+    </resultMap>
+
+    <!-- 根据患者ID列表查询病理报告 - SQL Server版本 -->
+    <select id="selectPathologyReportsByPatIdList" resultMap="PathologyReportResultMap" databaseId="sqlserver">
+        SELECT a.cureNo AS patId,
+        a.ApplyNo AS applyNo,
+        COALESCE(a.ReportTime,A.ApplyTime) AS reportTime,
+        MAX(b.InstName) AS itemName,
+        MAX(CASE WHEN c.ItemCode = 'JCXM' THEN c.ItemResult END) AS checkProject,
+        MAX(CASE WHEN c.ItemCode = 'bw' THEN c.ItemResult END) AS checkPart,
+        MAX(CASE WHEN c.ItemCode = 'jcjl' THEN c.ItemResult END) AS itemResult,
+        MAX(CASE WHEN c.ItemCode = 'jcsj' THEN c.ItemResult END) AS checkView
+        FROM [MIIS6.0].dbo.ris_list a (NOLOCK)
+        INNER JOIN [MIIS6.0].dbo.Instrument b (NOLOCK)
+        ON a.ReportID = b.InstID
+        INNER JOIN [MIIS6.0].dbo.RIS_Result c (NOLOCK) ON a.ApplyNo = c.ApplyNo
+        WHERE a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        and a.WardOrReg=1
+        AND a.DeleteFlag &lt;&gt; '1'
+        AND InstName LIKE '%病理%'
+        AND a.Status &gt; '50'
+        GROUP BY a.cureNo, a.ApplyNo,  COALESCE(a.ReportTime,A.ApplyTime)
+
+    </select>
+
+    <!-- 根据患者ID列表查询病理报告 - H2版本 -->
+    <select id="selectPathologyReportsByPatIdList" resultMap="PathologyReportResultMap" databaseId="h2">
+        SELECT
+            a.cureNo patId,
+            b.InstName itemName,
+            c.ItemResult itemResult
+        FROM "MIIS6_0_dbo".RIS_List a
+        INNER JOIN "MIIS6_0_dbo".Instrument b ON a.ReportID = b.InstID
+        INNER JOIN "MIIS6_0_dbo".RIS_Result c ON a.ApplyNo = c.ApplyNo AND c.ItemCode = 'JCJL'
+        WHERE a.DeleteFlag &lt;&gt; '1'
+        and a.WardOrReg=1
+        AND InstName LIKE '%病理%'
+        AND a.Status &gt; '50'
+        AND a.cureNo IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    </select>
+
+</mapper>

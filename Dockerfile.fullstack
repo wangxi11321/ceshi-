@@ -1,0 +1,137 @@
+# =============================================================================
+# 医疗记录系统 - 全栈一体化Docker镜像
+# 包含前端React应用和后端Spring Boot服务
+# 适用于离线Linux服务器部署
+# =============================================================================
+
+# ==================== 阶段1: 前端构建 ====================
+FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:18-alpine AS frontend-builder
+
+# 设置工作目录
+WORKDIR /app/frontend
+
+# 安装pnpm
+RUN npm install -g pnpm@8.15.0
+
+# 复制package文件（利用Docker缓存层）
+COPY medical-record-frontend/package.json medical-record-frontend/pnpm-lock.yaml ./
+
+# 安装依赖
+RUN pnpm install --frozen-lockfile
+
+# 复制前端源代码
+COPY medical-record-frontend/ ./
+
+# 构建前端应用（生产模式）
+# 设置API基础URL为相对路径，通过Nginx代理到后端
+ENV VITE_API_BASE_URL=/api
+RUN pnpm run build
+
+# ==================== 阶段2: 后端构建 ====================
+FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/maven:3.9-eclipse-temurin-17-alpine AS backend-builder
+
+# 设置工作目录
+WORKDIR /app/backend
+
+# 复制pom.xml和源代码
+COPY pom.xml ./
+COPY src ./src
+
+# 构建后端应用（跳过测试以加快构建速度）
+RUN mvn clean package -DskipTests -q
+
+# ==================== 阶段3: 最终运行镜像 ====================
+FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/openjdk:17-slim
+
+# 安装Nginx和必要的工具
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nginx \
+    curl \
+    gettext-base \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# 设置工作目录
+WORKDIR /app
+
+# -----------------------------------------------------------
+# 【修复版】自动修复 TLS 1.0/1.1 禁用问题
+# 修正了 sed 语法错误，并适配动态路径
+# -----------------------------------------------------------
+RUN set -eux; \
+    # 1. 动态查找 java.security 路径 (兼容不同 OpenJDK 镜像)
+    SEC_FILE=$(find /usr -name "java.security" -path "*/security/*" | head -n1); \
+    if [ -z "$SEC_FILE" ]; then echo "ERROR: java.security not found"; exit 1; fi; \
+    \
+    echo "Found java.security at: $SEC_FILE"; \
+    \
+    # 2. 备份
+    cp "$SEC_FILE" "$SEC_FILE.bak"; \
+    \
+    # 3. 执行替换 (修复了语法错误：确保格式为 s/原/新/g)
+    # 移除 TLSv1, (带逗号)
+    sed -i 's/TLSv1,//g' "$SEC_FILE"; \
+    # 移除 TLSv1.1, (带逗号)
+    sed -i 's/TLSv1.1,//g' "$SEC_FILE"; \
+    # 移除 ,TLSv1 (前导逗号)
+    sed -i 's/,TLSv1//g' "$SEC_FILE"; \
+    # 移除 ,TLSv1.1 (前导逗号)
+    sed -i 's/,TLSv1.1//g' "$SEC_FILE"; \
+    # 移除 TLSv1<空格> (带空格) -> 注意这里补全了分隔符 s/TLSv1 //g
+    sed -i 's/TLSv1 //g' "$SEC_FILE"; \
+    # 移除 TLSv1.1<空格> (带空格)
+    sed -i 's/TLSv1.1 //g' "$SEC_FILE"; \
+    # 移除行首的 TLSv1,
+    sed -i 's/^TLSv1,//g' "$SEC_FILE"; \
+    # 移除行首的 TLSv1.1,
+    sed -i 's/^TLSv1.1,//g' "$SEC_FILE"; \
+    \
+    # 4. 验证结果
+    echo "--- Modified jdk.tls.disabledAlgorithms ---"; \
+    grep "jdk.tls.disabledAlgorithms" "$SEC_FILE"; \
+    \
+    # 5. 最终检查：如果还包含 TLSv1 (但不包含 TLSv1.2 或 TLSv1.3)，则失败
+    # 使用 grep -v 排除掉 TLSv1.2 和 TLSv1.3 的匹配干扰
+    if grep "TLSv1" "$SEC_FILE" | grep -v "TLSv1\." > /dev/null 2>&1 || \
+       grep "TLSv1\.1" "$SEC_FILE" > /dev/null 2>&1; then \
+       echo "ERROR: TLSv1 or TLSv1.1 still present in disabledAlgorithms!"; \
+       exit 1; \
+    fi; \
+    echo "SUCCESS: TLSv1 and TLSv1.1 restrictions removed."
+# -----------------------------------------------------------
+
+# 复制前端构建产物到Nginx目录
+COPY --from=frontend-builder /app/frontend/dist /usr/share/nginx/html
+
+# 复制后端JAR文件
+COPY --from=backend-builder /app/backend/target/medical-record-system-1.0.0.jar /app/app.jar
+
+# 复制Nginx配置文件
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/default.conf /etc/nginx/conf.d/default.conf
+
+# 复制启动脚本
+COPY docker/start.sh /app/start.sh
+RUN chmod +x /app/start.sh
+
+# 创建必要的目录
+RUN mkdir -p /app/logs /app/config /var/log/nginx /var/cache/nginx
+
+# 配置默认环境变量
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70.0 -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/app/logs/heapdump.hprof" \
+    SPRING_PROFILES_ACTIVE=default \
+    SERVER_PORT=9210 \
+    NGINX_PORT=80
+
+# 暴露端口
+# 80 - Nginx前端服务（内部）
+# 32001 - Nginx前端服务（外部映射）
+# 9210 - Spring Boot后端服务
+EXPOSE 80 32001 9210
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:9210/actuator/health || exit 1
+
+# 启动命令
+ENTRYPOINT ["/app/start.sh"]

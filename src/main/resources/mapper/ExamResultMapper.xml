@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.record.mapper.ExamResultMapper">
+    <!-- 结果映射 -->
+    <resultMap id="ExamResultResultMap" type="com.medical.record.entity.ExamResult">
+        <result column="specimenType" property="specimenType"/>
+        <result column="examItemsMem" property="examItemsMem"/>
+        <result column="syxh" property="syxh"/>
+        <result column="blh" property="patId"/>
+        <result column="itemCName" property="itemCName"/>
+        <result column="itemEName" property="itemEName"/>
+        <result column="itemunit" property="itemUnit"/>
+        <result column="jyjg1" property="jyjg1"/>
+        <result column="jyjg2" property="jyjg2"/>
+        <result column="jyjg3" property="jyjg3"/>
+        <result column="jyjg4" property="jyjg4"/>
+        <result column="jyjg5" property="jyjg5"/>
+        <result column="referPrint" property="referPrint"/>
+        <result column="approveDate" property="approveDate"/>
+        <result column="reportType" property="reportType"/>
+        <result column="valueflag" property="valueFlag"/>
+    </resultMap>
+
+    <!-- SQL Server版本 -->
+    <select id="selectExamResultsByPatIdList" resultMap="ExamResultResultMap" databaseId="sqlserver">
+
+        SELECT
+        a.SpecimenType,
+        a.OrderType reportType,
+        a.ExamItemsMem,
+        a.actionmem AS syxh,
+        a.PatientId AS blh,
+        b.ItemCName,
+        b.ItemEName,
+        b.itemunit,
+        b.Value_1 AS jyjg1,
+        b.Value_2 AS jyjg2,
+        b.Value_3 AS jyjg3,
+        b.Value_4 AS jyjg4,
+        b.Value_5 AS jyjg5,
+        b.Valueflag AS valueflag,
+        b.referprint,
+        r.ApproveDate AS approveDate
+
+        FROM Orders a WITH(NOLOCK)
+        INNER JOIN ExamResult b WITH(NOLOCK) ON a.Queryid = b.Queryid
+        INNER JOIN ExamReport r WITH(NOLOCK) ON a.Queryid = r.QueryId
+
+        WHERE
+        a.actionmem IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND r.approveStatues = '1'
+        AND ISNULL(r.isGerm, 0) = 0
+        AND ISNULL(b.ItemId, '') &lt;&gt; '03301'
+        AND (
+        (b.Valueflag IS NOT NULL AND b.Valueflag &lt;&gt; '')
+        OR (b.Value_1 LIKE '%阳%' OR b.Value_2 LIKE '%阳%' OR b.Value_3 LIKE '%阳%')
+        )
+
+        UNION ALL
+
+        SELECT
+        a.SpecimenType,
+        a.OrderType reportType,
+        a.ExamItemsMem,
+        a.actionmem AS syxh,
+        a.PatientId AS blh,
+        ISNULL(b.ItemCName, r.ExamItem) AS ItemCName,
+        ISNULL(b.ItemEName, '') AS ItemEName,
+        '' AS itemunit,
+        r.ExamineResult AS jyjg1,
+        '' AS jyjg2,
+        '' AS jyjg3,
+        '' AS jyjg4,
+        '' AS jyjg5,
+        CASE WHEN r.positive = 1 THEN '阳性' ELSE '' END AS valueflag,
+        '' AS referprint,
+        r.ApproveDate AS approveDate
+
+        FROM Orders a WITH(NOLOCK)
+        LEFT JOIN ExamResult b WITH(NOLOCK) ON a.Queryid = b.Queryid
+        INNER JOIN ExamReport r WITH(NOLOCK) ON a.Queryid = r.QueryId
+
+        WHERE
+        a.actionmem IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND r.approveStatues = '1'
+        AND r.isGerm = '1'
+        AND (
+        r.ExamineResult LIKE '%生长%'
+        OR r.ExamineResult LIKE '%阳%'
+        OR r.positive = 1
+        );
+    </select>
+
+    <!-- H2版本 -->
+    <select id="selectExamResultsByPatIdList" resultMap="ExamResultResultMap" databaseId="h2">
+
+        SELECT
+        a.SpecimenType,
+        a.OrderType reportType,
+        a.ExamItemsMem,
+        a.actionmem AS syxh,
+        a.PatientId AS blh,
+        b.ItemCName,
+        b.ItemEName,
+        b.itemunit,
+        b.Value_1 AS jyjg1,
+        b.Value_2 AS jyjg2,
+        b.Value_3 AS jyjg3,
+        b.Value_4 AS jyjg4,
+        b.Value_5 AS jyjg5,
+        b.Valueflag AS ycbz,
+        b.referprint,
+        r.ApproveDate AS approveDate
+
+        FROM "CISDB_dbo".Orders a
+        INNER JOIN "CISDB_dbo".ExamResult b ON a.Queryid = b.Queryid
+        INNER JOIN "CISDB_dbo".ExamReport r ON a.Queryid = r.QueryId
+
+        WHERE
+        a.actionmem IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND r.approveStatues = '1'
+        AND COALESCE(r.isGerm, '0') = '0'
+        AND COALESCE(b.ItemId, '') &lt;&gt; '03301'
+        AND (
+        (b.Valueflag IS NOT NULL AND b.Valueflag &lt;&gt; '')
+        OR (b.Value_1 LIKE '%阳%' OR b.Value_2 LIKE '%阳%' OR b.Value_3 LIKE '%阳%')
+        )
+
+        UNION ALL
+
+        SELECT
+        a.SpecimenType,
+        a.OrderType reportType,
+        a.ExamItemsMem,
+        a.actionmem AS syxh,
+        a.PatientId AS blh,
+        COALESCE(b.ItemCName, r.ExamItem) AS ItemCName,
+        COALESCE(b.ItemEName, '') AS ItemEName,
+        '' AS itemunit,
+        r.ExamineResult AS jyjg1,
+        '' AS jyjg2,
+        '' AS jyjg3,
+        '' AS jyjg4,
+        '' AS jyjg5,
+        CASE WHEN r.positive = 1 THEN '阳性' ELSE '' END AS ycbz,
+        '' AS referprint,
+        r.ApproveDate AS approveDate
+
+        FROM "CISDB_dbo".Orders a
+        LEFT JOIN "CISDB_dbo".ExamResult b ON a.Queryid = b.Queryid
+        INNER JOIN "CISDB_dbo".ExamReport r ON a.Queryid = r.QueryId
+
+        WHERE
+        a.actionmem IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+        AND r.approveStatues = '1'
+        AND r.isGerm = '1'
+        AND (
+        r.ExamineResult LIKE '%生长%'
+        OR r.ExamineResult LIKE '%阳%'
+        OR r.positive = 1
+        );
+    </select>
+
+    <!-- 其他查询和操作映射省略
+
+     SELECT
+        a.SpecimenType ,a.ExamItemsMem , a.actionmem syxh, a.PatientId blh, b.ItemCName , b.ItemEName,
+        b.itemunit ,b.Value_1 jyjg1 ,b.Value_2 jyjg2,b.Value_3 jyjg3, b.Value_4 jyjg4,b.Value_5 jyjg5,b.Valueflag ycbz
+        ,b.referprint
+        FROM
+        ExamResult  b (nolock)
+        inner join  orders  a (nolock)
+        on a.Queryid = b.Queryid
+        WHERE (b.Valueflag IS NOT NULL AND b.Valueflag &lt;&gt; '' OR b.Value_1 LIKE '%阳%' OR b.Value_2 LIKE '%阳%')
+        AND b.ItemId &lt;&gt; '03301'
+        AND a.actionmem IN
+        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+            #{patId}
+        </foreach>
+    -->
+</mapper>

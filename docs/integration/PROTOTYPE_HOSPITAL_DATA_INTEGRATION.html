@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医院数据集成系统 - 产品原型</title>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --primary-dark: #0369a1;
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --warning: #f97316;
+  --warning-light: #fff7ed;
+  --error: #ef4444;
+  --error-light: #fef2f2;
+  --info: #0ea5e9;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --sidebar-width: 240px;
+  --header-height: 56px;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --transition: 0.2s ease;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+.sidebar { width: var(--sidebar-width); background: linear-gradient(180deg, #0c4a6e 0%, #075985 100%); color: #fff; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-logo { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-logo h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+.sidebar-logo span { font-size: 11px; opacity: 0.7; display: block; margin-top: 2px; }
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.nav-section { padding: 0 16px; margin-bottom: 4px; }
+.nav-section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5; padding: 8px 4px 4px; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; cursor: pointer; transition: var(--transition); border-radius: 6px; margin: 1px 8px; font-size: 13px; color: rgba(255,255,255,0.75); text-decoration: none; }
+.nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-item.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 600; }
+.nav-item .icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.nav-badge { margin-left: auto; background: var(--warning); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 600; }
+.main { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; }
+.header { height: var(--header-height); background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow-sm); }
+.header-breadcrumb { font-size: 13px; color: var(--text-secondary); }
+.header-breadcrumb span { color: var(--text); font-weight: 500; }
+.header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.header-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.header-status .dot { width: 8px; height: 8px; border-radius: 50%; }
+.header-status .dot.online { background: var(--success); }
+.content { flex: 1; padding: 24px; overflow-y: auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* Cards */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-header h3 { font-size: 15px; font-weight: 600; }
+.card-body { padding: 20px; }
+.card-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Grid */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-1-2 { grid-template-columns: 1fr 2fr; }
+.grid-2-1 { grid-template-columns: 2fr 1fr; }
+
+/* Stats */
+.stat-card { padding: 20px; display: flex; align-items: flex-start; gap: 16px; }
+.stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.stat-icon.blue { background: var(--primary-light); color: var(--primary); }
+.stat-icon.green { background: var(--success-light); color: var(--success); }
+.stat-icon.orange { background: var(--warning-light); color: var(--warning); }
+.stat-icon.red { background: var(--error-light); color: var(--error); }
+.stat-value { font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.stat-change { font-size: 12px; margin-top: 4px; }
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--error); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: var(--transition); white-space: nowrap; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { opacity: 0.9; }
+.btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+.btn-outline:hover { background: var(--bg); border-color: #cbd5e1; }
+.btn-danger { background: var(--error); color: #fff; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-lg { padding: 10px 24px; font-size: 14px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Forms */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+.form-label .required { color: var(--error); margin-left: 2px; }
+.form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text); background: #fff; transition: var(--transition); font-family: inherit; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.1); }
+.form-input.error { border-color: var(--error); }
+.form-error { font-size: 11px; color: var(--error); margin-top: 4px; }
+.form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.form-textarea { min-height: 80px; resize: vertical; }
+.form-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.form-check input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; background: var(--bg); font-weight: 600; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--border); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: #f8fafc; }
+tr:last-child td { border-bottom: none; }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.badge-success { background: var(--success-light); color: #065f46; }
+.badge-warning { background: var(--warning-light); color: #9a3412; }
+.badge-error { background: var(--error-light); color: #991b1b; }
+.badge-info { background: var(--primary-light); color: #075985; }
+.badge-default { background: #f1f5f9; color: #475569; }
+
+/* Stepper */
+.stepper { display: flex; align-items: center; gap: 0; margin-bottom: 24px; }
+.stepper-step { display: flex; align-items: center; gap: 8px; flex: 1; position: relative; }
+.stepper-step::after { content: ''; flex: 1; height: 2px; background: var(--border); margin: 0 12px; }
+.stepper-step:last-child::after { display: none; }
+.stepper-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border: 2px solid var(--border); background: #fff; color: var(--text-muted); flex-shrink: 0; }
+.stepper-step.active .stepper-num { background: var(--primary); border-color: var(--primary); color: #fff; }
+.stepper-step.completed .stepper-num { background: var(--success); border-color: var(--success); color: #fff; }
+.stepper-step.completed::after { background: var(--success); }
+.stepper-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.stepper-step.active .stepper-label { color: var(--primary); font-weight: 600; }
+.stepper-step.completed .stepper-label { color: var(--success); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab { padding: 10px 20px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: var(--transition); }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* Alerts */
+.alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+.alert-success { background: var(--success-light); color: #065f46; border: 1px solid #a7f3d0; }
+.alert-error { background: var(--error-light); color: #991b1b; border: 1px solid #fecaca; }
+.alert-warning { background: var(--warning-light); color: #9a3412; border: 1px solid #fed7aa; }
+.alert-info { background: var(--primary-light); color: #075985; border: 1px solid #bae6fd; }
+
+/* Progress */
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+.progress-fill.blue { background: var(--primary); }
+.progress-fill.green { background: var(--success); }
+.progress-fill.orange { background: var(--warning); }
+
+/* Flow Diagram */
+.flow-diagram { display: flex; align-items: center; gap: 0; padding: 24px; overflow-x: auto; flex-wrap: wrap; justify-content: center; }
+.flow-node { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius); padding: 14px 20px; text-align: center; min-width: 120px; box-shadow: var(--shadow-sm); }
+.flow-node.source { border-color: var(--warning); background: var(--warning-light); }
+.flow-node.process { border-color: var(--primary); background: var(--primary-light); }
+.flow-node.storage { border-color: var(--success); background: var(--success-light); }
+.flow-node.output { border-color: #8b5cf6; background: #f5f3ff; }
+.flow-node h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.flow-node p { font-size: 11px; color: var(--text-secondary); }
+.flow-arrow { display: flex; align-items: center; padding: 0 8px; color: var(--text-muted); font-size: 20px; font-weight: 700; flex-shrink: 0; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.active { display: flex; }
+.modal { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-md); width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 15px; font-weight: 600; }
+.modal-close { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--bg); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+.modal-close:hover { background: var(--border); }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Toast */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 12px 20px; border-radius: var(--radius-sm); font-size: 13px; box-shadow: var(--shadow-md); animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 8px; min-width: 280px; }
+.toast-success { background: #065f46; color: #fff; }
+.toast-error { background: #991b1b; color: #fff; }
+.toast-info { background: #075985; color: #fff; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* Mapping visual */
+.mapping-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; background: #fff; }
+.mapping-row:hover { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(2,132,199,0.08); }
+.mapping-arrow { color: var(--primary); font-weight: 700; font-size: 16px; flex-shrink: 0; }
+.mapping-field { flex: 1; }
+.mapping-field .field-name { font-size: 13px; font-weight: 500; }
+.mapping-field .field-type { font-size: 11px; color: var(--text-muted); }
+.mapping-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.mapping-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; margin-left: 6px; }
+.mapping-tag.required { background: var(--error-light); color: #991b1b; }
+.mapping-tag.transform { background: var(--primary-light); color: #075985; }
+
+/* Data flow container */
+.dataflow-container { background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%); border-radius: var(--radius); padding: 32px; border: 1px dashed var(--border); }
+.dataflow-row { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 20px; flex-wrap: wrap; }
+.dataflow-box { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px 24px; text-align: center; min-width: 140px; box-shadow: var(--shadow); }
+.dataflow-box.hospital { border-color: #f97316; border-left: 4px solid #f97316; }
+.dataflow-box.provider { border-color: #0284c7; border-left: 4px solid #0284c7; }
+.dataflow-box.engine { border-color: #8b5cf6; border-left: 4px solid #8b5cf6; }
+.dataflow-box.entity { border-color: #10b981; border-left: 4px solid #10b981; }
+.dataflow-box.output { border-color: #ec4899; border-left: 4px solid #ec4899; }
+.dataflow-box h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.dataflow-box p { font-size: 11px; color: var(--text-secondary); }
+.dataflow-connector { display: flex; flex-direction: column; align-items: center; padding: 0 12px; flex-shrink: 0; }
+.dataflow-line { width: 40px; height: 2px; background: var(--text-muted); }
+.dataflow-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; white-space: nowrap; }
+
+/* Search */
+.search-box { position: relative; }
+.search-box input { padding: 8px 12px 8px 36px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; width: 240px; }
+.search-box input:focus { outline: none; border-color: var(--primary); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+
+/* Tooltip */
+.tooltip { position: relative; cursor: help; border-bottom: 1px dotted var(--text-muted); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-1-2, .grid-2-1 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar-logo h1, .sidebar-logo span, .nav-item span:not(.icon), .nav-section-title { display: none; }
+  .main { margin-left: 60px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .stepper-label { display: none; }
+}
+
+/* Print */
+@media print {
+  .sidebar, .header { display: none; }
+  .main { margin-left: 0; }
+  .content { padding: 0; }
+  .page { display: block !important; page-break-after: always; }
+}
+
+/* ===== 扩展样式：技术文档 ===== */
+
+/* Code Block */
+.code-block { background: #1e293b; color: #e2e8f0; border-radius: var(--radius); padding: 16px 20px; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; margin-bottom: 16px; position: relative; }
+.code-block .keyword { color: #c084fc; }
+.code-block .string { color: #34d399; }
+.code-block .comment { color: #64748b; font-style: italic; }
+.code-block .number { color: #fbbf24; }
+.code-block .annotation { color: #f472b6; }
+.code-block .type { color: #38bdf8; }
+.code-copy { position: absolute; top: 8px; right: 12px; background: rgba(255,255,255,0.1); border: none; color: #94a3b8; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+.code-copy:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Architecture Layers */
+.arch-layers { display: flex; flex-direction: column; gap: 0; border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.arch-layer { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
+.arch-layer:last-child { border-bottom: none; }
+.arch-layer.presentation { background: #fef3c7; border-left: 4px solid #f59e0b; }
+.arch-layer.business { background: #dbeafe; border-left: 4px solid #3b82f6; }
+.arch-layer.integration { background: #ede9fe; border-left: 4px solid #8b5cf6; }
+.arch-layer.data { background: #d1fae5; border-left: 4px solid #10b981; }
+.arch-layer.infrastructure { background: #fce7f3; border-left: 4px solid #ec4899; }
+.arch-layer-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.arch-layer-icon.presentation { background: #fef3c7; }
+.arch-layer-icon.business { background: #dbeafe; }
+.arch-layer-icon.integration { background: #ede9fe; }
+.arch-layer-icon.data { background: #d1fae5; }
+.arch-layer-icon.infrastructure { background: #fce7f3; }
+.arch-layer-content { flex: 1; }
+.arch-layer-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.arch-layer-content p { font-size: 12px; color: var(--text-secondary); }
+.arch-layer-tech { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.timeline-item { position: relative; margin-bottom: 24px; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-dot { position: absolute; left: -22px; top: 2px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--primary); background: #fff; z-index: 1; }
+.timeline-item.completed .timeline-dot { background: var(--success); border-color: var(--success); }
+.timeline-item.active .timeline-dot { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 4px rgba(2,132,199,0.2); }
+.timeline-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.timeline-content p { font-size: 12px; color: var(--text-secondary); }
+.timeline-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Checklist */
+.checklist { list-style: none; padding: 0; }
+.checklist li { padding: 8px 0; font-size: 13px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); }
+.checklist li:last-child { border-bottom: none; }
+.checklist .check-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+.checklist .check-icon.done { background: var(--success-light); color: #065f46; }
+.checklist .check-icon.pending { background: #f1f5f9; color: #94a3b8; border: 1px solid var(--border); }
+.checklist .check-icon.warn { background: var(--warning-light); color: #9a3412; }
+
+/* Accordion */
+.accordion { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.accordion-item { border-bottom: 1px solid var(--border); }
+.accordion-item:last-child { border-bottom: none; }
+.accordion-header { padding: 14px 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; background: #fff; transition: var(--transition); }
+.accordion-header:hover { background: var(--bg); }
+.accordion-header .arrow { transition: transform 0.2s; font-size: 10px; color: var(--text-muted); }
+.accordion-item.open .accordion-header .arrow { transform: rotate(180deg); }
+.accordion-body { display: none; padding: 0 16px 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+.accordion-item.open .accordion-body { display: block; }
+
+/* Info Card Grid */
+.info-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.info-card-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+.info-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.info-card p { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+/* Protocol Table */
+.protocol-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.protocol-table th { background: #f0f9ff; color: var(--primary-dark); font-weight: 600; }
+.protocol-table td { vertical-align: top; }
+.protocol-table .method { font-weight: 700; font-family: monospace; }
+.protocol-table .method.get { color: #10b981; }
+.protocol-table .method.post { color: #3b82f6; }
+.protocol-table .method.put { color: #f59e0b; }
+.protocol-table .method.delete { color: #ef4444; }
+
+/* Security Level Badge */
+.security-level { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.security-level.high { background: #fef2f2; color: #991b1b; }
+.security-level.medium { background: #fff7ed; color: #9a3412; }
+.security-level.low { background: #f0fdf4; color: #065f46; }
+
+/* Matrix Table */
+.matrix-table { font-size: 12px; }
+.matrix-table th:first-child, .matrix-table td:first-child { font-weight: 600; }
+.matrix-table .support-yes { color: #10b981; font-weight: 700; }
+.matrix-table .support-partial { color: #f59e0b; font-weight: 700; }
+.matrix-table .support-no { color: #ef4444; }
+
+/* Step Number */
+.step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; margin-right: 8px; flex-shrink: 0; }
+
+/* Highlight Box */
+.highlight-box { background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%); border: 1px solid #bae6fd; border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; }
+.highlight-box.warning { background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%); border-color: #fed7aa; }
+.highlight-box h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.highlight-box p, .highlight-box li { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+/* Diagram Box */
+.diagram-box { background: #f8fafc; border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 16px; }
+.diagram-box svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+
+<!-- ==================== SIDEBAR ==================== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🏥 医疗数据集成平台</h1>
+    <span>Hospital Data Integration</span>
+  </div>
+
+<!-- ==================== PAGE: DATAFLOW SPEC ==================== -->
+<div class="page" id="page-dataflow-spec">
+  <h2 style="font-size:18px;margin-bottom:20px">📊 数据流规范</h2>
+
+  <div class="highlight-box">
+    <h4>📌 数据流概述</h4>
+    <p>医院数据从源系统到最终输出的完整流转路径，涵盖数据提取、映射转换、标准化、校验和输出的全生命周期。</p>
+  </div>
+
+  <!-- 完整数据流 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🔄 端到端数据流</h3></div>
+    <div class="card-body">
+      <div class="dataflow-container">
+        <div class="dataflow-row">
+          <div class="dataflow-box hospital"><h4>🏥 医院HIS</h4><p>源数据库<br>SQL Server / MySQL</p></div>
+          <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">① 连接</div></div>
+          <div class="dataflow-box provider"><h4>🔌 DataProvider</h4><p>数据提取<br>extractPatientData()</p></div>
+          <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">② RawPatientData</div></div>
+          <div class="dataflow-box engine"><h4>⚙️ MappingEngine</h4><p>字段映射<br>格式转换</p></div>
+          <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">③ 标准化</div></div>
+          <div class="dataflow-box entity"><h4>📦 Entity</h4><p>强类型实体<br>CaseCoding</p></div>
+          <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">④ 校验</div></div>
+          <div class="dataflow-box output"><h4>✅ 输出</h4><p>API响应<br>缓存更新</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 各阶段详解 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📋 数据流各阶段详解</h3></div>
+    <div class="card-body">
+      <div class="accordion">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAccordion(this)">① 连接与数据提取 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>步骤</th><th>操作</th><th>输入</th><th>输出</th><th>异常处理</th></tr></thead>
+              <tbody>
+                <tr><td>1.1</td><td>根据SYXH解析医院编码</td><td>SYXH</td><td>hospitalCode</td><td>无法解析→降级到默认策略</td></tr>
+                <tr><td>1.2</td><td>获取对应DataProvider实例</td><td>hospitalCode</td><td>IHospitalDataProvider</td><td>无匹配→抛出DataProviderException</td></tr>
+                <tr><td>1.3</td><td>执行extractPatientData()</td><td>SYXH</td><td>RawPatientData</td><td>连接失败→重试3次→抛出异常</td></tr>
+                <tr><td>1.4</td><td>记录提取耗时</td><td>-</td><td>duration(ms)</td><td>-</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">② 字段映射与转换 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <p style="margin-bottom:12px">FieldMappingEngine 执行以下操作：</p>
+            <ul class="checklist">
+              <li><span class="check-icon done">✓</span> 字段名映射：医院字段名 → 平台标准字段名</li>
+              <li><span class="check-icon done">✓</span> 格式转换：日期格式化 (yyyyMMdd → yyyy-MM-dd)</li>
+              <li><span class="check-icon done">✓</span> 字典映射：性别编码 (1/2 → 男/女)</li>
+              <li><span class="check-icon done">✓</span> 表达式计算：年龄 = 当前年份 - 出生年份</li>
+              <li><span class="check-icon done">✓</span> 默认值填充：缺失字段使用配置的默认值</li>
+            </ul>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">③ 数据标准化 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <p style="margin-bottom:12px">RawDataToEntityConverter 将 RawPatientData 转换为强类型实体：</p>
+            <div class="code-block">
+<span class="comment">// 转换流程</span>
+RawPatientData raw → Patients entity
+RawPatientData raw → Diagnoses entity
+RawPatientData raw → Procedures entity
+RawPatientData raw → EmrRecord entity
+<span class="comment">// ... 共10张标准表</span>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">④ 数据质量校验 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>校验维度</th><th>检查项</th><th>严格模式</th><th>宽松模式</th></tr></thead>
+              <tbody>
+                <tr><td>完整性</td><td>必填字段非空</td><td>拒绝返回</td><td>标记警告</td></tr>
+                <tr><td>格式正确性</td><td>日期/编码格式</td><td>拒绝返回</td><td>自动修正</td></tr>
+                <tr><td>一致性</td><td>入院≤出院、逻辑校验</td><td>拒绝返回</td><td>标记警告</td></tr>
+                <tr><td>时效性</td><td>数据更新时间</td><td>超过24h告警</td><td>超过24h告警</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 性能指标 -->
+  <div class="card">
+    <div class="card-header"><h3>⚡ 数据流性能指标 (SLA)</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>指标</th><th>目标值</th><th>告警阈值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>单条查询 P50</td><td>&lt; 100ms</td><td>&gt; 200ms</td><td>含JDBC查询+映射+标准化全链路</td></tr>
+          <tr><td>单条查询 P99</td><td>&lt; 500ms</td><td>&gt; 1000ms</td><td>极端情况下的响应时间</td></tr>
+          <tr><td>批量查询 (50条)</td><td>&lt; 2s</td><td>&gt; 5s</td><td>同步批量查询</td></tr>
+          <tr><td>成功率</td><td>&gt; 99.5%</td><td>&lt; 99%</td><td>24小时滚动窗口</td></tr>
+          <tr><td>连接池利用率</td><td>&lt; 70%</td><td>&gt; 85%</td><td>单医院连接池</td></tr>
+          <tr><td>缓存命中率</td><td>&gt; 90%</td><td>&lt; 80%</td><td>患者信息缓存</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: REQUIREMENTS ==================== -->
+<div class="page" id="page-requirements">
+  <h2 style="font-size:18px;margin-bottom:20px">⚙️ 技术需求与环境</h2>
+
+  <div class="highlight-box">
+    <h4>📌 部署架构</h4>
+    <p>平台采用前后端分离架构，支持物理机、虚拟机和容器化部署。医院侧仅需提供数据库只读账号或API接口地址。</p>
+  </div>
+
+  <!-- 服务端需求 -->
+  <div class="grid grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header"><h3>🖥️ 服务端运行环境</h3></div>
+      <div class="card-body">
+        <table class="protocol-table">
+          <thead><tr><th>项目</th><th>最低要求</th><th>推荐配置</th></tr></thead>
+          <tbody>
+            <tr><td>JDK</td><td>17</td><td>17 LTS</td></tr>
+            <tr><td>内存</td><td>4GB</td><td>8GB+</td></tr>
+            <tr><td>CPU</td><td>4核</td><td>8核+</td></tr>
+            <tr><td>磁盘</td><td>50GB</td><td>100GB SSD</td></tr>
+            <tr><td>操作系统</td><td>Linux / Windows Server</td><td>CentOS 7+ / Ubuntu 20.04+</td></tr>
+            <tr><td>数据库</td><td>MySQL 8.0+</td><td>MySQL 8.0+ (平台自身)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>🌐 前端运行环境</h3></div>
+      <div class="card-body">
+        <table class="protocol-table">
+          <thead><tr><th>项目</th><th>要求</th></tr></thead>
+          <tbody>
+            <tr><td>Node.js</td><td>18+ LTS</td></tr>
+            <tr><td>包管理器</td><td>pnpm 8+</td></tr>
+            <tr><td>构建工具</td><td>Vite 5+</td></tr>
+            <tr><td>浏览器</td><td>Chrome 90+ / Edge 90+ / Firefox 90+</td></tr>
+            <tr><td>分辨率</td><td>≥ 1366×768</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 医院侧需求 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🏥 医院侧环境要求</h3></div>
+    <div class="card-body">
+      <div class="grid grid-3">
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#dbeafe">🗄️</div>
+          <h4>JDBC直连模式</h4>
+          <p>• 数据库网络可达（内网/VPN）<br>• 只读数据库账号<br>• 防火墙开放对应端口<br>• SQL Server 2012+ / MySQL 5.7+ / Oracle 11g+</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#ede9fe">🔗</div>
+          <h4>REST API模式</h4>
+          <p>• HTTPS可达的API端点<br>• Bearer Token认证凭证<br>• 符合平台标准响应格式<br>• 支持分页查询</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#d1fae5">📁</div>
+          <h4>文件导入模式</h4>
+          <p>• CSV UTF-8 BOM编码<br>• 首行为列名<br>• 日期格式 yyyy-MM-dd<br>• 单文件 ≤ 500MB</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 网络需求 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🌐 网络与安全需求</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>需求项</th><th>说明</th><th>级别</th></tr></thead>
+        <tbody>
+          <tr><td>内网连通性</td><td>平台服务器与医院数据库服务器网络可达</td><td><span class="security-level high">必需</span></td></tr>
+          <tr><td>防火墙规则</td><td>开放数据库端口 (1433/3306/1521)</td><td><span class="security-level high">必需</span></td></tr>
+          <tr><td>VPN隧道</td><td>跨网段场景建议建立VPN</td><td><span class="security-level medium">建议</span></td></tr>
+          <tr><td>TLS加密</td><td>JDBC连接启用SSL/TLS加密</td><td><span class="security-level high">必需</span></td></tr>
+          <tr><td>网络延迟</td><td>平台↔医院数据库 ≤ 10ms (内网)</td><td><span class="security-level medium">建议</span></td></tr>
+          <tr><td>带宽</td><td>≥ 100Mbps</td><td><span class="security-level low">最低</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 软件依赖 -->
+  <div class="card">
+    <div class="card-header"><h3>📦 软件依赖清单</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>依赖</th><th>版本</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>Spring Boot</td><td>3.x</td><td>应用框架</td></tr>
+          <tr><td>MyBatis Plus</td><td>3.5+</td><td>ORM框架</td></tr>
+          <tr><td>MS SQL Server JDBC Driver</td><td>12.x</td><td>SQL Server连接</td></tr>
+          <tr><td>MySQL Connector/J</td><td>8.x</td><td>MySQL连接</td></tr>
+          <tr><td>Oracle JDBC Driver</td><td>21.x</td><td>Oracle连接</td></tr>
+          <tr><td>HikariCP</td><td>5.x</td><td>数据库连接池</td></tr>
+          <tr><td>Jackson</td><td>2.15+</td><td>JSON序列化</td></tr>
+          <tr><td>SLF4J + Logback</td><td>2.x</td><td>日志框架</td></tr>
+          <tr><td>Apache Commons Lang3</td><td>3.12+</td><td>通用工具</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: IMPLEMENTATION ==================== -->
+<div class="page" id="page-implementation">
+  <h2 style="font-size:18px;margin-bottom:20px">📖 实施指南</h2>
+
+  <div class="highlight-box">
+    <h4>📌 实施原则</h4>
+    <p>渐进式集成 · 新旧并存 · 配置开关控制 · 充分测试验证 · 灰度发布</p>
+  </div>
+
+  <!-- 实施步骤时间线 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📅 实施阶段规划</h3></div>
+    <div class="card-body">
+      <div class="timeline">
+        <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>阶段一：基础设施搭建 (已完成)</h4>
+            <p>创建 platform 模块目录结构、定义 IHospitalDataProvider 接口、实现核心数据模型 (RawPatientData, ValidationReport 等)</p>
+            <div class="timeline-meta">✅ 已完成 · 2026-05-10</div>
+          </div>
+        </div>
+        <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>阶段二：数据提供者实现 (已完成)</h4>
+            <p>实现 JdbcDataProvider、ApiDataProvider、FileDataProvider，完成 FieldMappingEngine 和 TransformRuleExecutor</p>
+            <div class="timeline-meta">✅ 已完成 · 2026-05-11</div>
+          </div>
+        </div>
+        <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>阶段三：配置管理与集成 (已完成)</h4>
+            <p>实现 HospitalConfigController、HospitalDataIntegrationService、DataQualityValidator，完成 PatientServiceImpl 集成改造</p>
+            <div class="timeline-meta">✅ 已完成 · 2026-05-12</div>
+          </div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>阶段四：批量操作与监控 (进行中)</h4>
+            <p>实现 BatchOperationController、数据流监控、异步任务管理</p>
+            <div class="timeline-meta">🔄 进行中 · 目标 2026-05-14</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>阶段五：测试验证与优化</h4>
+            <p>单元测试、集成测试、性能测试、安全审计、灰度发布</p>
+            <div class="timeline-meta">📅 计划 · 目标 2026-05-20</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>阶段六：生产部署与运维</h4>
+            <p>生产环境部署、监控告警配置、运维文档、培训交接</p>
+            <div class="timeline-meta">📅 计划 · 目标 2026-05-30</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详细实施步骤 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📋 新医院接入操作流程</h3></div>
+    <div class="card-body">
+      <div class="accordion">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span class="step-num">1</span> 准备阶段：收集医院信息 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <ul class="checklist">
+              <li><span class="check-icon done">✓</span> 确认医院HIS系统数据库类型和版本</li>
+              <li><span class="check-icon done">✓</span> 获取数据库只读账号（用户名/密码）</li>
+              <li><span class="check-icon done">✓</span> 确认网络连通性（IP/端口/防火墙规则）</li>
+              <li><span class="check-icon done">✓</span> 收集医院数据表结构文档</li>
+              <li><span class="check-icon done">✓</span> 确认数据表命名规范和字段含义</li>
+            </ul>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span class="step-num">2</span> 配置阶段：平台录入配置 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <ul class="checklist">
+              <li><span class="check-icon pending">○</span> 在平台「接入向导」中填写医院基本信息</li>
+              <li><span class="check-icon pending">○</span> 配置数据库连接参数（地址/端口/账号）</li>
+              <li><span class="check-icon pending">○</span> 执行连接测试，确认连通性</li>
+              <li><span class="check-icon pending">○</span> 使用「智能匹配」自动映射字段</li>
+              <li><span class="check-icon pending">○</span> 手动调整未匹配的字段映射</li>
+              <li><span class="check-icon pending">○</span> 配置必要的转换规则（日期格式/字典映射）</li>
+            </ul>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span class="step-num">3</span> 验证阶段：数据质量校验 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <ul class="checklist">
+              <li><span class="check-icon pending">○</span> 执行表权限测试（确认10张标准表可访问）</li>
+              <li><span class="check-icon pending">○</span> 执行字段映射验证（确认必填字段覆盖率100%）</li>
+              <li><span class="check-icon pending">○</span> 执行数据质量预校验（检查非标准值和重复数据）</li>
+              <li><span class="check-icon pending">○</span> 抽样预览数据（确认数据格式和内容正确）</li>
+              <li><span class="check-icon pending">○</span> 执行批量查询测试（验证性能和稳定性）</li>
+            </ul>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span class="step-num">4</span> 上线阶段：灰度发布 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <ul class="checklist">
+              <li><span class="check-icon pending">○</span> 在 application.yml 中启用医院配置</li>
+              <li><span class="check-icon pending">○</span> 配置 SYXH 前缀路由规则</li>
+              <li><span class="check-icon pending">○</span> 先以「宽松模式」运行，观察数据质量</li>
+              <li><span class="check-icon pending">○</span> 监控错误率和响应时间</li>
+              <li><span class="check-icon pending">○</span> 数据质量稳定后切换为「严格模式」</li>
+              <li><span class="check-icon pending">○</span> 通知业务方新医院数据已就绪</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置示例 -->
+  <div class="card">
+    <div class="card-header"><h3>⚙️ application.yml 配置示例</h3></div>
+    <div class="card-body">
+      <div class="code-block">
+<span class="comment"># ==========================================</span>
+<span class="comment"># 医院数据提供者配置</span>
+<span class="comment"># ==========================================</span>
+<span class="annotation">hospital</span>:
+  <span class="annotation">data</span>:
+    <span class="annotation">provider</span>:
+      <span class="keyword">enabled</span>: <span class="keyword">true</span>              <span class="comment"># 启用多医院数据提供者体系</span>
+      <span class="keyword">strict-validation</span>: <span class="keyword">false</span>    <span class="comment"># 严格校验模式（生产环境建议true）</span>
+      <span class="annotation">hospitals</span>:
+        - <span class="keyword">code</span>: <span class="string">hospital_a</span>        <span class="comment"># 医院唯一编码</span>
+          <span class="keyword">name</span>: <span class="string">江西省人民医院</span>
+          <span class="keyword">provider-type</span>: <span class="string">jdbc</span>       <span class="comment"># jdbc / rest_api / file</span>
+          <span class="keyword">db-type</span>: <span class="string">sqlserver</span>       <span class="comment"># sqlserver / mysql / oracle</span>
+          <span class="keyword">host</span>: <span class="string">10.0.0.1</span>
+          <span class="keyword">port</span>: <span class="number">1433</span>
+          <span class="keyword">database</span>: <span class="string">HIS_A</span>
+          <span class="keyword">username</span>: <span class="string">his_reader</span>
+          <span class="keyword">password</span>: <span class="string">encrypted_password</span>
+          <span class="keyword">syxh-prefix</span>: <span class="string">2026</span>       <span class="comment"># SYXH前缀路由规则</span>
+          <span class="keyword">connection-timeout</span>: <span class="number">30</span>
+          <span class="keyword">query-timeout</span>: <span class="number">60</span>
+          <span class="keyword">max-retries</span>: <span class="number">3</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: COMPATIBILITY ==================== -->
+<div class="page" id="page-compatibility">
+  <h2 style="font-size:18px;margin-bottom:20px">🔗 兼容性说明</h2>
+
+  <div class="highlight-box">
+    <h4>📌 兼容性设计原则</h4>
+    <p>最大限度兼容现有医院HIS系统，通过配置适配层屏蔽异构数据库差异，新旧体系可并存运行。</p>
+  </div>
+
+  <!-- 数据库兼容性 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🗄️ 数据库兼容性矩阵</h3></div>
+    <div class="card-body">
+      <table class="protocol-table matrix-table">
+        <thead><tr><th>数据库</th><th>版本</th><th>JDBC直连</th><th>元数据查询</th><th>动态SQL</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>SQL Server</td><td>2012+</td><td><span class="support-yes">✓</span></td><td><span class="support-yes">✓</span></td><td><span class="support-yes">✓</span></td><td>推荐，已充分测试</td></tr>
+          <tr><td>SQL Server</td><td>2008 R2</td><td><span class="support-partial">△</span></td><td><span class="support-partial">△</span></td><td><span class="support-yes">✓</span></td><td>部分元数据API不可用</td></tr>
+          <tr><td>MySQL</td><td>5.7+</td><td><span class="support-yes">✓</span></td><td><span class="support-yes">✓</span></td><td><span class="support-yes">✓</span></td><td>推荐 8.0+</td></tr>
+          <tr><td>MySQL</td><td>5.6</td><td><span class="support-partial">△</span></td><td><span class="support-partial">△</span></td><td><span class="support-yes">✓</span></td><td>JSON函数受限</td></tr>
+          <tr><td>Oracle</td><td>11g+</td><td><span class="support-yes">✓</span></td><td><span class="support-yes">✓</span></td><td><span class="support-yes">✓</span></td><td>需Oracle JDBC驱动</td></tr>
+          <tr><td>PostgreSQL</td><td>12+</td><td><span class="support-partial">△</span></td><td><span class="support-partial">△</span></td><td><span class="support-partial">△</span></td><td>计划支持中</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- HIS系统兼容性 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🏥 HIS系统兼容性</h3></div>
+    <div class="card-body">
+      <table class="protocol-table matrix-table">
+        <thead><tr><th>HIS系统</th><th>数据库</th><th>接入方式</th><th>兼容状态</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>东华HIS</td><td>SQL Server</td><td>JDBC直连</td><td><span class="support-yes">✓ 已验证</span></td><td>江西省人民医院</td></tr>
+          <tr><td>卫宁HIS</td><td>SQL Server / Oracle</td><td>JDBC直连</td><td><span class="support-yes">✓ 兼容</span></td><td>表结构差异通过映射适配</td></tr>
+          <tr><td>东软HIS</td><td>Oracle</td><td>JDBC直连</td><td><span class="support-yes">✓ 兼容</span></td><td>-</td></tr>
+          <tr><td>创业HIS</td><td>SQL Server</td><td>JDBC直连</td><td><span class="support-yes">✓ 兼容</span></td><td>-</td></tr>
+          <tr><td>天健HIS</td><td>MySQL</td><td>JDBC直连</td><td><span class="support-partial">△ 待验证</span></td><td>-</td></tr>
+          <tr><td>自定义HIS</td><td>任意</td><td>REST API / 文件导入</td><td><span class="support-yes">✓ 兼容</span></td><td>需按协议规范对接</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 新旧体系兼容 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🔄 新旧体系兼容策略</h3></div>
+    <div class="card-body">
+      <div class="grid grid-2">
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#d1fae5">🟢</div>
+          <h4>配置开关控制</h4>
+          <p>通过 <code>hospital.data.provider.enabled</code> 配置项控制新旧体系切换。设为 false 时完全使用旧体系，零风险。</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#dbeafe">🔵</div>
+          <h4>降级策略</h4>
+          <p>新体系查询失败时自动降级到旧体系策略模式，确保业务连续性。日志记录降级事件便于排查。</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#ede9fe">🟣</div>
+          <h4>渐进式迁移</h4>
+          <p>支持按医院粒度逐步切换。已配置的医院走新体系，未配置的医院继续使用旧体系。</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#fef3c7">🟡</div>
+          <h4>数据格式兼容</h4>
+          <p>新体系的 RawPatientData 通过 RawDataToEntityConverter 转换为旧体系的 Entity，保证下游无感知。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已知限制 -->
+  <div class="card">
+    <div class="card-header"><h3>⚠️ 已知限制与注意事项</h3></div>
+    <div class="card-body">
+      <ul class="checklist">
+        <li><span class="check-icon warn">!</span> <strong>数据库版本限制：</strong>SQL Server 2008 R2 及以下版本的部分元数据查询API不可用，需手动配置表结构</li>
+        <li><span class="check-icon warn">!</span> <strong>视图支持：</strong>支持查询数据库视图(VIEW)，但元数据自动发现功能仅对表(TABLE)生效</li>
+        <li><span class="check-icon warn">!</span> <strong>字符集：</strong>医院数据库建议使用 UTF-8 字符集，GBK编码的表需在映射配置中指定编码</li>
+        <li><span class="check-icon warn">!</span> <strong>大表查询：</strong>单表超过1000万行时，建议医院侧建立合适的索引以保障查询性能</li>
+        <li><span class="check-icon warn">!</span> <strong>并发限制：</strong>单医院连接池默认10个连接，高并发场景需评估扩容</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: SECURITY ==================== -->
+<div class="page" id="page-security">
+  <h2 style="font-size:18px;margin-bottom:20px">🔒 安全与隐私合规</h2>
+
+  <div class="highlight-box warning">
+    <h4>⚠️ 医疗数据安全合规要求</h4>
+    <p>本系统涉及患者个人健康信息(PHI)，必须严格遵守《网络安全法》《数据安全法》《个人信息保护法》及医疗行业相关法规。</p>
+  </div>
+
+  <!-- 安全架构 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🛡️ 安全防护体系</h3></div>
+    <div class="card-body">
+      <div class="grid grid-3">
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#fef2f2">🔐</div>
+          <h4>数据加密</h4>
+          <p>• 数据库密码 AES-256 加密存储<br>• JDBC连接启用 TLS/SSL<br>• REST API 强制 HTTPS<br>• 敏感字段传输加密</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#fff7ed">👤</div>
+          <h4>访问控制</h4>
+          <p>• 医院数据库仅授予 SELECT 权限<br>• 最小权限原则<br>• 操作审计日志全记录<br>• IP白名单限制</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#fef2f2">🛡️</div>
+          <h4>数据脱敏</h4>
+          <p>• 患者姓名：保留姓氏，名用*替代<br>• 身份证号：保留前6后4位<br>• 手机号：保留前3后4位<br>• 地址：仅保留到区县级</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 合规清单 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📋 安全合规检查清单</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>检查项</th><th>要求</th><th>状态</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>数据库只读权限</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>仅授予SELECT权限，禁止INSERT/UPDATE/DELETE</td></tr>
+          <tr><td>密码加密存储</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>DataMaskingUtil.encryptPassword() AES-256</td></tr>
+          <tr><td>传输加密</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>JDBC SSL + REST API HTTPS</td></tr>
+          <tr><td>数据脱敏</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>姓名/身份证/手机号自动脱敏</td></tr>
+          <tr><td>操作审计</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>ConfigService 记录所有配置变更</td></tr>
+          <tr><td>访问日志</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>SLF4J 记录所有数据访问操作</td></tr>
+          <tr><td>最小权限</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>医院账号仅能访问授权的表</td></tr>
+          <tr><td>会话管理</td><td><span class="security-level medium">建议</span></td><td><span class="badge badge-warning">⚠</span></td><td>Token过期时间需配置</td></tr>
+          <tr><td>SQL注入防护</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>MyBatis Plus参数化查询</td></tr>
+          <tr><td>敏感信息过滤</td><td><span class="security-level high">强制</span></td><td><span class="badge badge-success">✓</span></td><td>filterSensitiveInfo() 出院记录/诊断</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 脱敏规则 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🔏 数据脱敏规则</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>字段</th><th>脱敏规则</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td>患者姓名 (HZXM)</td><td>保留姓氏，名用*替代</td><td>张三 → 张*</td></tr>
+          <tr><td>身份证号</td><td>保留前6位和后4位</td><td>360102****1234</td></tr>
+          <tr><td>手机号</td><td>保留前3位和后4位</td><td>138****5678</td></tr>
+          <tr><td>家庭地址</td><td>仅保留到区县级</td><td>江西省南昌市***</td></tr>
+          <tr><td>出院记录</td><td>完全过滤，不返回前端</td><td>-</td></tr>
+          <tr><td>疾病诊断</td><td>完全过滤，不返回前端</td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 法规引用 -->
+  <div class="card">
+    <div class="card-header"><h3>📜 适用法规与标准</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>法规/标准</th><th>适用范围</th></tr></thead>
+        <tbody>
+          <tr><td>《网络安全法》</td><td>网络运行安全、网络信息安全</td></tr>
+          <tr><td>《数据安全法》</td><td>数据分类分级、数据安全保护</td></tr>
+          <tr><td>《个人信息保护法》</td><td>个人健康信息(PHI)处理规范</td></tr>
+          <tr><td>《健康医疗大数据标准、安全和服务管理办法》</td><td>医疗大数据安全管理</td></tr>
+          <tr><td>《信息安全技术 健康医疗数据安全指南》</td><td>医疗数据分类分级保护</td></tr>
+          <tr><td>《医院信息系统安全等级保护》</td><td>三级等保要求</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: TESTING ==================== -->
+<div class="page" id="page-testing">
+  <h2 style="font-size:18px;margin-bottom:20px">🧪 测试验证</h2>
+
+  <div class="highlight-box">
+    <h4>📌 测试策略</h4>
+    <p>单元测试 → 集成测试 → 性能测试 → 安全测试 → 验收测试，层层递进确保质量。</p>
+  </div>
+
+  <!-- 测试计划 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📋 测试计划总览</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>测试类型</th><th>覆盖范围</th><th>工具</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td>单元测试</td><td>FieldMappingEngine、TransformRuleExecutor、DataQualityValidator</td><td>JUnit 5 + Mockito</td><td>覆盖率 ≥ 80%</td></tr>
+          <tr><td>集成测试</td><td>JdbcDataProvider、ApiDataProvider、HospitalDataIntegrationService</td><td>Spring Boot Test + H2</td><td>所有场景通过</td></tr>
+          <tr><td>API测试</td><td>PatientController、HospitalConfigController、BatchOperationController</td><td>MockMvc / Postman</td><td>所有端点200</td></tr>
+          <tr><td>性能测试</td><td>单条查询、批量查询、并发查询</td><td>JMeter</td><td>P99 &lt; 500ms</td></tr>
+          <tr><td>安全测试</td><td>SQL注入、XSS、权限验证、脱敏验证</td><td>手动 + OWASP ZAP</td><td>零高危漏洞</td></tr>
+          <tr><td>验收测试</td><td>端到端业务流程</td><td>手动测试</td><td>业务场景全覆盖</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 测试用例 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🧪 核心测试用例</h3></div>
+    <div class="card-body">
+      <div class="accordion">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAccordion(this)">TC-01: 连接测试 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>用例ID</th><th>场景</th><th>输入</th><th>预期结果</th></tr></thead>
+              <tbody>
+                <tr><td>TC-01-01</td><td>正常连接</td><td>正确的host/port/user/pass</td><td>连接成功，返回数据库版本</td></tr>
+                <tr><td>TC-01-02</td><td>错误密码</td><td>错误的密码</td><td>连接失败，提示认证错误</td></tr>
+                <tr><td>TC-01-03</td><td>网络不通</td><td>不可达的IP</td><td>连接超时，提示网络不可达</td></tr>
+                <tr><td>TC-01-04</td><td>端口错误</td><td>错误的端口号</td><td>连接失败，提示连接被拒绝</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">TC-02: 字段映射测试 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>用例ID</th><th>场景</th><th>输入</th><th>预期结果</th></tr></thead>
+              <tbody>
+                <tr><td>TC-02-01</td><td>正常映射</td><td>标准字段名映射配置</td><td>字段正确映射，数据完整</td></tr>
+                <tr><td>TC-02-02</td><td>日期格式转换</td><td>yyyyMMdd → yyyy-MM-dd</td><td>日期格式正确转换</td></tr>
+                <tr><td>TC-02-03</td><td>字典映射</td><td>性别 1→男, 2→女</td><td>字典值正确转换</td></tr>
+                <tr><td>TC-02-04</td><td>缺失必填字段</td><td>缺少必填字段映射</td><td>校验失败，返回错误信息</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">TC-03: 批量操作测试 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>用例ID</th><th>场景</th><th>输入</th><th>预期结果</th></tr></thead>
+              <tbody>
+                <tr><td>TC-03-01</td><td>同步批量(≤50)</td><td>3条SYXH</td><td>同步返回3条结果</td></tr>
+                <tr><td>TC-03-02</td><td>异步批量(>50)</td><td>100条SYXH</td><td>返回taskId，异步处理</td></tr>
+                <tr><td>TC-03-03</td><td>部分成功</td><td>含无效SYXH</td><td>成功的返回数据，失败的标记原因</td></tr>
+                <tr><td>TC-03-04</td><td>任务进度查询</td><td>有效taskId</td><td>返回进度百分比和处理数量</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">TC-04: 安全测试 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>用例ID</th><th>场景</th><th>输入</th><th>预期结果</th></tr></thead>
+              <tbody>
+                <tr><td>TC-04-01</td><td>SQL注入防护</td><td>SYXH含SQL注入代码</td><td>参数化查询，注入无效</td></tr>
+                <tr><td>TC-04-02</td><td>数据脱敏验证</td><td>查询患者信息</td><td>姓名/身份证/手机号已脱敏</td></tr>
+                <tr><td>TC-04-03</td><td>敏感信息过滤</td><td>查询完整CaseCoding</td><td>出院记录/诊断不返回前端</td></tr>
+                <tr><td>TC-04-04</td><td>密码加密验证</td><td>查看配置文件</td><td>数据库密码为密文存储</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 验收标准 -->
+  <div class="card">
+    <div class="card-header"><h3>✅ 验收标准 (Success Criteria)</h3></div>
+    <div class="card-body">
+      <ul class="checklist">
+        <li><span class="check-icon done">✓</span> <strong>SC-01：</strong>支持至少3种接入方式（JDBC直连、REST API、文件导入）</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-02：</strong>支持SQL Server、MySQL、Oracle三种数据库</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-03：</strong>字段映射配置可视化，无需编写代码</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-04：</strong>单条查询P50响应时间 ≤ 100ms</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-05：</strong>支持≤50条同步批量查询，>50条异步处理</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-06：</strong>数据脱敏覆盖率100%（姓名/身份证/手机号）</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-07：</strong>数据库密码加密存储，无明文泄露</li>
+        <li><span class="check-icon done">✓</span> <strong>SC-08：</strong>新旧体系可通过配置开关切换，零停机</li>
+        <li><span class="check-icon pending">○</span> <strong>SC-09：</strong>单元测试覆盖率 ≥ 80%</li>
+        <li><span class="check-icon pending">○</span> <strong>SC-10：</strong>安全扫描零高危漏洞</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-title">概览</div>
+      <div class="nav-item active" data-page="dashboard">
+        <span class="icon">📊</span> 工作台
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">医院管理</div>
+      <div class="nav-item" data-page="hospitals">
+        <span class="icon">🏥</span> 医院列表
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" data-page="wizard">
+        <span class="icon">✨</span> 接入向导
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">配置管理</div>
+      <div class="nav-item" data-page="datasource">
+        <span class="icon">🔗</span> 数据源配置
+      </div>
+      <div class="nav-item" data-page="mapping">
+        <span class="icon">🔀</span> 字段映射
+      </div>
+      <div class="nav-item" data-page="templates">
+        <span class="icon">📋</span> 配置模板
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">数据操作</div>
+      <div class="nav-item" data-page="preview">
+        <span class="icon">🔍</span> 数据预览
+      </div>
+      <div class="nav-item" data-page="batch">
+        <span class="icon">📦</span> 批量操作
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">监控</div>
+      <div class="nav-item" data-page="dataflow">
+        <span class="icon">🌊</span> 数据流监控
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">技术文档</div>
+      <div class="nav-item" data-page="protocols">
+        <span class="icon">📡</span> 集成协议规范
+      </div>
+      <div class="nav-item" data-page="architecture">
+        <span class="icon">🏗️</span> 系统架构详解
+      </div>
+      <div class="nav-item" data-page="dataflow-spec">
+        <span class="icon">📊</span> 数据流规范
+      </div>
+      <div class="nav-item" data-page="requirements">
+        <span class="icon">⚙️</span> 技术需求与环境
+      </div>
+      <div class="nav-item" data-page="implementation">
+        <span class="icon">📖</span> 实施指南
+      </div>
+      <div class="nav-item" data-page="compatibility">
+        <span class="icon">🔗</span> 兼容性说明
+      </div>
+      <div class="nav-item" data-page="security">
+        <span class="icon">🔒</span> 安全与隐私合规
+      </div>
+      <div class="nav-item" data-page="testing">
+        <span class="icon">🧪</span> 测试验证
+      </div>
+    </div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;opacity:0.5;">
+    v2.0.0 | 技术架构组
+  </div>
+</aside>
+
+<!-- ==================== MAIN ==================== -->
+<div class="main">
+  <header class="header">
+    <div class="header-breadcrumb" id="breadcrumb">工作台 / <span>系统概览</span></div>
+    <div class="header-actions">
+      <div class="header-status">
+        <span class="dot online"></span> 系统运行中
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="showToast('info','草稿已自动保存 14:32:05')">💾 保存</button>
+      <button class="btn btn-outline btn-sm" onclick="showToast('info','配置已导出')">📤 导出</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ==================== PAGE: DASHBOARD ==================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid grid-4" style="margin-bottom:24px">
+        <div class="card stat-card">
+          <div class="stat-icon blue">🏥</div>
+          <div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">已接入医院</div>
+            <div class="stat-change up">↑ 2 本月新增</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon green">✅</div>
+          <div>
+            <div class="stat-value">28</div>
+            <div class="stat-label">活跃数据源</div>
+            <div class="stat-change up">↑ 100% 在线率</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div>
+            <div class="stat-value">12,847</div>
+            <div class="stat-label">今日处理记录</div>
+            <div class="stat-change up">↑ 12.5% 较昨日</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon orange">⚠️</div>
+          <div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">待处理告警</div>
+            <div class="stat-change down">↓ 2 已解决</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="card-header"><h3>📋 最近接入记录</h3><button class="btn btn-outline btn-sm" onclick="navigateTo('hospitals')">查看全部</button></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>医院</th><th>接入方式</th><th>状态</th><th>接入时间</th></tr></thead>
+              <tbody>
+                <tr><td>江西省人民医院</td><td>JDBC直连 (SQL Server)</td><td><span class="badge badge-success">运行中</span></td><td>2026-05-10</td></tr>
+                <tr><td>南昌大学第一附属医院</td><td>REST API</td><td><span class="badge badge-success">运行中</span></td><td>2026-05-08</td></tr>
+                <tr><td>赣州市人民医院</td><td>文件导入 (CSV)</td><td><span class="badge badge-warning">配置中</span></td><td>2026-05-12</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📊 数据质量概览</h3></div>
+          <div class="card-body">
+            <div style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px">完整性</span><span style="font-size:13px;font-weight:600;color:var(--success)">98.5%</span></div>
+              <div class="progress-bar"><div class="progress-fill green" style="width:98.5%"></div></div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px">格式正确性</span><span style="font-size:13px;font-weight:600;color:var(--success)">96.2%</span></div>
+              <div class="progress-bar"><div class="progress-fill green" style="width:96.2%"></div></div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px">一致性</span><span style="font-size:13px;font-weight:600;color:var(--warning)">91.8%</span></div>
+              <div class="progress-bar"><div class="progress-fill orange" style="width:91.8%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px">时效性</span><span style="font-size:13px;font-weight:600;color:var(--success)">99.1%</span></div>
+              <div class="progress-bar"><div class="progress-fill green" style="width:99.1%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>🔄 系统架构概览</h3></div>
+        <div class="card-body">
+          <div class="dataflow-container">
+            <div class="dataflow-row">
+              <div class="dataflow-box hospital"><h4>🏥 医院HIS系统</h4><p>SQL Server / MySQL / Oracle</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">JDBC/API/File</div></div>
+              <div class="dataflow-box provider"><h4>🔌 IHospitalDataProvider</h4><p>JdbcDataProvider<br>ApiDataProvider<br>FileDataProvider</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">RawPatientData</div></div>
+              <div class="dataflow-box engine"><h4>⚙️ FieldMappingEngine</h4><p>字段映射<br>格式转换<br>字典映射</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">标准化</div></div>
+              <div class="dataflow-box entity"><h4>📦 Entity 体系</h4><p>Patients / MainCode<br>Procedures / EmrRecord<br>... (10张标准表)</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">CaseCoding</div></div>
+              <div class="dataflow-box output"><h4>📤 数据输出</h4><p>内部查询<br>OpenAPI<br>数据缓存</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: HOSPITALS ==================== -->
+    <div class="page" id="page-hospitals">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h2 style="font-size:18px">🏥 医院管理</h2>
+        <div style="display:flex;gap:8px">
+          <div class="search-box"><span class="search-icon">🔍</span><input placeholder="搜索医院..."></div>
+          <button class="btn btn-primary" onclick="navigateTo('wizard')">+ 新增医院</button>
+          <button class="btn btn-outline" onclick="showToast('info','配置已导出')">📤 批量导出</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>医院编码</th><th>医院名称</th><th>接入方式</th><th>数据库类型</th><th>状态</th><th>数据表数</th><th>最后同步</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>hospital_a</code></td>
+                <td><strong>江西省人民医院</strong></td>
+                <td><span class="badge badge-info">JDBC直连</span></td>
+                <td>SQL Server 2019</td>
+                <td><span class="badge badge-success">● 运行中</span></td>
+                <td>10/10</td>
+                <td>2026-05-13 14:30</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('datasource')">配置</button>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('mapping')">映射</button>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('preview')">预览</button>
+                </td>
+              </tr>
+              <tr>
+                <td><code>hospital_b</code></td>
+                <td><strong>南昌大学第一附属医院</strong></td>
+                <td><span class="badge badge-info">REST API</span></td>
+                <td>-</td>
+                <td><span class="badge badge-success">● 运行中</span></td>
+                <td>8/10</td>
+                <td>2026-05-13 14:25</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('datasource')">配置</button>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('mapping')">映射</button>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('preview')">预览</button>
+                </td>
+              </tr>
+              <tr>
+                <td><code>hospital_c</code></td>
+                <td><strong>赣州市人民医院</strong></td>
+                <td><span class="badge badge-default">文件导入</span></td>
+                <td>CSV文件</td>
+                <td><span class="badge badge-warning">⚠ 配置中</span></td>
+                <td>5/10</td>
+                <td>2026-05-12 09:00</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('datasource')">配置</button>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('mapping')">映射</button>
+                  <button class="btn btn-outline btn-sm" onclick="navigateTo('preview')">预览</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:20px">
+        <div class="card">
+          <div class="card-header"><h3>📋 接入方式分布</h3></div>
+          <div class="card-body">
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>JDBC直连</span><span style="font-weight:600">1</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill blue" style="width:33%"></div></div></div>
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>REST API</span><span style="font-weight:600">1</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill blue" style="width:33%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>文件导入</span><span style="font-weight:600">1</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill orange" style="width:33%"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🗄️ 数据库类型分布</h3></div>
+          <div class="card-body">
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>SQL Server</span><span style="font-weight:600">1</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill blue" style="width:50%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>MySQL</span><span style="font-weight:600">0</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill green" style="width:0%"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📊 数据完整度</h3></div>
+          <div class="card-body">
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>江西省人民医院</span><span style="font-weight:600;color:var(--success)">100%</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill green" style="width:100%"></div></div></div>
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>南昌大学第一附属医院</span><span style="font-weight:600;color:var(--warning)">80%</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill orange" style="width:80%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>赣州市人民医院</span><span style="font-weight:600;color:var(--error)">50%</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill red" style="width:50%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: WIZARD ==================== -->
+    <div class="page" id="page-wizard">
+      <h2 style="font-size:18px;margin-bottom:20px">✨ 医院接入配置向导</h2>
+
+      <div class="stepper" id="wizard-stepper">
+        <div class="stepper-step active" data-step="1"><div class="stepper-num">1</div><span class="stepper-label">医院信息</span></div>
+        <div class="stepper-step" data-step="2"><div class="stepper-num">2</div><span class="stepper-label">连接配置</span></div>
+        <div class="stepper-step" data-step="3"><div class="stepper-num">3</div><span class="stepper-label">字段映射</span></div>
+        <div class="stepper-step" data-step="4"><div class="stepper-num">4</div><span class="stepper-label">测试验证</span></div>
+        <div class="stepper-step" data-step="5"><div class="stepper-num">5</div><span class="stepper-label">完成</span></div>
+      </div>
+
+      <!-- Step 1: Hospital Info -->
+      <div class="card wizard-step" id="wiz-step-1">
+        <div class="card-header"><h3>📝 步骤 1/5：医院基本信息</h3></div>
+        <div class="card-body">
+          <div class="alert alert-info">💡 <strong>提示：</strong>请填写医院的基本信息。医院编码由平台统一分配，请勿随意修改。</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">医院名称 <span class="required">*</span></label>
+              <input class="form-input" placeholder="如：江西省人民医院" value="江西省人民医院">
+            </div>
+            <div class="form-group">
+              <label class="form-label">医院编码 <span class="required">*</span></label>
+              <input class="form-input" placeholder="平台分配" value="hospital_a">
+              <div class="form-hint">平台自动生成，全局唯一</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">接入方式 <span class="required">*</span></label>
+              <select class="form-select" id="wiz-provider-type" onchange="toggleWizConnectionFields()">
+                <option value="jdbc" selected>JDBC 数据库直连</option>
+                <option value="rest_api">REST API 接口对接</option>
+                <option value="file">文件导入 (CSV/Excel)</option>
+              </select>
+            </div>
+            <div class="form-group" id="wiz-db-type-group">
+              <label class="form-label">数据库类型</label>
+              <select class="form-select">
+                <option value="sqlserver" selected>SQL Server</option>
+                <option value="mysql">MySQL</option>
+                <option value="oracle">Oracle</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">联系人</label>
+              <input class="form-input" placeholder="技术对接人">
+            </div>
+            <div class="form-group">
+              <label class="form-label">联系电话</label>
+              <input class="form-input" placeholder="联系电话">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-check"><input type="checkbox" checked> 启用该医院数据源</label>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-outline" onclick="showModal('template-modal')">📋 从模板加载</button>
+          <button class="btn btn-primary" onclick="wizardNext(2)">下一步：连接配置 →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Connection Config -->
+      <div class="card wizard-step" id="wiz-step-2" style="display:none">
+        <div class="card-header"><h3>🔗 步骤 2/5：数据源连接配置</h3></div>
+        <div class="card-body">
+          <div class="alert alert-info">💡 <strong>安全提示：</strong>请使用<strong>只读账号</strong>，平台不会对医院数据库执行任何写操作。</div>
+          <div id="wiz-jdbc-fields">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">数据库地址 <span class="required">*</span></label>
+                <input class="form-input" placeholder="10.0.0.1" value="10.0.0.1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">端口号 <span class="required">*</span></label>
+                <input class="form-input" placeholder="1433" value="1433">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">数据库名 <span class="required">*</span></label>
+                <input class="form-input" placeholder="HIS_A" value="HIS_A">
+              </div>
+              <div class="form-group">
+                <label class="form-label">用户名 <span class="required">*</span></label>
+                <input class="form-input" placeholder="his_reader" value="his_reader">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">密码 <span class="required">*</span></label>
+                <input class="form-input" type="password" value="********">
+              </div>
+              <div class="form-group">
+                <label class="form-label">JDBC URL（自动生成）</label>
+                <input class="form-input" value="jdbc:sqlserver://10.0.0.1:1433;databaseName=HIS_A" readonly style="background:#f8fafc">
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">连接超时（秒）</label>
+              <input class="form-input" value="30" style="width:120px">
+            </div>
+            <div class="form-group">
+              <label class="form-label">查询超时（秒）</label>
+              <input class="form-input" value="60" style="width:120px">
+            </div>
+            <div class="form-group">
+              <label class="form-label">最大重试次数</label>
+              <input class="form-input" value="3" style="width:120px">
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-success" onclick="testConnection()">🔍 测试连接</button>
+            <span id="conn-test-result" style="margin-left:12px;font-size:13px"></span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-outline" onclick="wizardPrev(1)">← 上一步</button>
+          <button class="btn btn-primary" onclick="wizardNext(3)">下一步：字段映射 →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Field Mapping -->
+      <div class="card wizard-step" id="wiz-step-3" style="display:none">
+        <div class="card-header"><h3>🔀 步骤 3/5：表字段映射配置</h3><button class="btn btn-outline btn-sm" onclick="showToast('info','已自动匹配 15 个字段')">🤖 智能匹配</button></div>
+        <div class="card-body">
+          <div class="tabs">
+            <div class="tab active">PATIENTS (患者信息)</div>
+            <div class="tab">DIAGNOSIS (诊断信息)</div>
+            <div class="tab">PROCEDURES (手术操作)</div>
+            <div class="tab">EMR_RECORD (电子病历)</div>
+            <div class="tab">+6 更多</div>
+          </div>
+          <div style="margin-bottom:12px">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">平台标准表</label><input class="form-input" value="PATIENTS" readonly style="background:#f0f9ff"></div>
+              <div class="form-group"><label class="form-label">医院实际表名 <span class="required">*</span></label><input class="form-input" value="T_PATIENT_INFO"></div>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;font-size:12px;color:var(--text-secondary)">共 17 个字段映射</div>
+          <div class="mapping-row">
+            <div class="mapping-field"><div class="field-name">SYXH (首页序号)</div><div class="field-type">VARCHAR(50) · 必填</div></div>
+            <span class="mapping-arrow">→</span>
+            <div class="mapping-field"><div class="field-name">PATIENT_ID</div><div class="field-type">VARCHAR(50)</div></div>
+            <span class="mapping-tag required">必填</span>
+            <div class="mapping-actions"><button class="btn btn-outline btn-sm">✏️</button></div>
+          </div>
+          <div class="mapping-row">
+            <div class="mapping-field"><div class="field-name">HZXM (患者姓名)</div><div class="field-type">VARCHAR(100) · 必填</div></div>
+            <span class="mapping-arrow">→</span>
+            <div class="mapping-field"><div class="field-name">PATIENT_NAME</div><div class="field-type">VARCHAR(100)</div></div>
+            <span class="mapping-tag required">必填</span>
+            <div class="mapping-actions"><button class="btn btn-outline btn-sm">✏️</button></div>
+          </div>
+          <div class="mapping-row">
+            <div class="mapping-field"><div class="field-name">SEX (性别)</div><div class="field-type">VARCHAR(10) · 必填</div></div>
+            <span class="mapping-arrow">→</span>
+            <div class="mapping-field"><div class="field-name">GENDER_CODE</div><div class="field-type">VARCHAR(10)</div></div>
+            <span class="mapping-tag transform">转换: DICT</span>
+            <div class="mapping-actions"><button class="btn btn-outline btn-sm">✏️</button></div>
+          </div>
+          <div class="mapping-row">
+            <div class="mapping-field"><div class="field-name">RYRQ (入院日期)</div><div class="field-type">VARCHAR(20) · 必填</div></div>
+            <span class="mapping-arrow">→</span>
+            <div class="mapping-field"><div class="field-name">ADMIT_DATE</div><div class="field-type">DATETIME</div></div>
+            <span class="mapping-tag transform">转换: FORMAT</span>
+            <div class="mapping-actions"><button class="btn btn-outline btn-sm">✏️</button></div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px">+ 添加字段映射</button>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-outline" onclick="wizardPrev(2)">← 上一步</button>
+          <button class="btn btn-outline" onclick="showToast('info','映射配置已保存')">💾 保存草稿</button>
+          <button class="btn btn-primary" onclick="wizardNext(4)">下一步：测试验证 →</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Validation -->
+      <div class="card wizard-step" id="wiz-step-4" style="display:none">
+        <div class="card-header"><h3>✅ 步骤 4/5：测试验证</h3></div>
+        <div class="card-body">
+          <div class="grid grid-2" style="margin-bottom:16px">
+            <div class="card" style="border:1px solid var(--border)">
+              <div class="card-body">
+                <h4 style="font-size:14px;margin-bottom:12px">🔗 连接测试</h4>
+                <div class="alert alert-success">✅ 连接成功 · 耗时 45ms · SQL Server 2019</div>
+              </div>
+            </div>
+            <div class="card" style="border:1px solid var(--border)">
+              <div class="card-body">
+                <h4 style="font-size:14px;margin-bottom:12px">📋 表权限测试</h4>
+                <div class="alert alert-success">✅ 10/10 张表可访问</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="border:1px solid var(--border);margin-bottom:16px">
+            <div class="card-body">
+              <h4 style="font-size:14px;margin-bottom:12px">🔀 字段映射验证</h4>
+              <table>
+                <thead><tr><th>平台表</th><th>医院表</th><th>映射字段数</th><th>必填覆盖率</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td>PATIENTS</td><td>T_PATIENT_INFO</td><td>17/17</td><td>100%</td><td><span class="badge badge-success">✅</span></td></tr>
+                  <tr><td>DIAGNOSIS</td><td>T_DIAG_INFO</td><td>9/9</td><td>100%</td><td><span class="badge badge-success">✅</span></td></tr>
+                  <tr><td>PROCEDURES</td><td>T_OPERATION</td><td>11/11</td><td>100%</td><td><span class="badge badge-success">✅</span></td></tr>
+                  <tr><td>EMR_RECORD</td><td>T_EMR_CONTENT</td><td>6/6</td><td>100%</td><td><span class="badge badge-success">✅</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="border:1px solid var(--border)">
+            <div class="card-body">
+              <h4 style="font-size:14px;margin-bottom:12px">🔍 数据质量预校验</h4>
+              <div class="alert alert-warning">⚠️ 发现 2 个警告：<br>1. DIAGNOSIS.FLAG 字段存在非标准值 (值=3)，已自动过滤<br>2. MEDICAL_ORDERS 表存在重复记录 15 条，已自动去重</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-outline" onclick="wizardPrev(3)">← 上一步</button>
+          <button class="btn btn-primary" onclick="wizardNext(5)">完成配置 →</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Complete -->
+      <div class="card wizard-step" id="wiz-step-5" style="display:none">
+        <div class="card-header"><h3>🎉 步骤 5/5：配置完成</h3></div>
+        <div class="card-body" style="text-align:center;padding:40px">
+          <div style="font-size:48px;margin-bottom:16px">✅</div>
+          <h3 style="margin-bottom:8px">医院接入配置已完成！</h3>
+          <p style="color:var(--text-secondary);margin-bottom:24px">江西省人民医院 (hospital_a) 已成功配置，数据源已就绪。</p>
+          <div class="grid grid-3" style="text-align:left;margin-bottom:24px">
+            <div class="card" style="border:1px solid var(--border)"><div class="card-body" style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--primary)">10</div><div style="font-size:12px;color:var(--text-secondary)">数据表已映射</div></div></div>
+            <div class="card" style="border:1px solid var(--border)"><div class="card-body" style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--success)">100%</div><div style="font-size:12px;color:var(--text-secondary)">必填字段覆盖</div></div></div>
+            <div class="card" style="border:1px solid var(--border)"><div class="card-body" style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--success)">45ms</div><div style="font-size:12px;color:var(--text-secondary)">连接延迟</div></div></div>
+          </div>
+          <div style="display:flex;gap:12px;justify-content:center">
+            <button class="btn btn-primary btn-lg" onclick="navigateTo('preview')">🔍 预览数据</button>
+            <button class="btn btn-outline btn-lg" onclick="showToast('success','配置已导出为 YAML 文件')">📤 导出配置</button>
+            <button class="btn btn-outline btn-lg" onclick="navigateTo('dashboard')">🏠 返回工作台</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: DATASOURCE ==================== -->
+    <div class="page" id="page-datasource">
+      <h2 style="font-size:18px;margin-bottom:20px">🔗 数据源配置 - 江西省人民医院</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h3>📝 基本连接信息</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">接入方式</label><select class="form-select"><option selected>JDBC 数据库直连</option><option>REST API</option><option>文件导入</option></select></div>
+            <div class="form-group"><label class="form-label">数据库类型</label><select class="form-select"><option selected>SQL Server</option><option>MySQL</option><option>Oracle</option></select></div>
+            <div class="form-group"><label class="form-label">JDBC URL <span class="required">*</span></label><input class="form-input" value="jdbc:sqlserver://10.0.0.1:1433;databaseName=HIS_A"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">用户名 <span class="required">*</span></label><input class="form-input" value="his_reader"></div>
+              <div class="form-group"><label class="form-label">密码 <span class="required">*</span></label><input class="form-input" type="password" value="********"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">连接超时(秒)</label><input class="form-input" value="30" style="width:100px"></div>
+              <div class="form-group"><label class="form-label">查询超时(秒)</label><input class="form-input" value="60" style="width:100px"></div>
+              <div class="form-group"><label class="form-label">最大重试</label><input class="form-input" value="3" style="width:100px"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-success" onclick="testConnection()">🔍 测试连接</button>
+            <button class="btn btn-primary">💾 保存配置</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🗄️ 医院数据库表结构</h3><button class="btn btn-outline btn-sm" onclick="showToast('info','表结构已刷新')">🔄 刷新</button></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>表名</th><th>类型</th><th>字段数</th><th>行数(估)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>T_PATIENT_INFO</strong></td><td>TABLE</td><td>25</td><td>1,200,000</td></tr>
+                <tr><td><strong>T_DIAG_INFO</strong></td><td>TABLE</td><td>15</td><td>3,500,000</td></tr>
+                <tr><td><strong>T_OPERATION</strong></td><td>TABLE</td><td>18</td><td>800,000</td></tr>
+                <tr><td><strong>T_EMR_CONTENT</strong></td><td>TABLE</td><td>12</td><td>2,100,000</td></tr>
+                <tr><td><strong>VW_MEDICAL_ORDERS</strong></td><td>VIEW</td><td>8</td><td>-</td></tr>
+                <tr><td><strong>T_RIS_RESULT</strong></td><td>TABLE</td><td>20</td><td>1,500,000</td></tr>
+                <tr><td><strong>T_EXAM_RESULT</strong></td><td>TABLE</td><td>22</td><td>4,200,000</td></tr>
+                <tr><td><strong>T_ECG_RESULT</strong></td><td>TABLE</td><td>10</td><td>300,000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: MAPPING ==================== -->
+    <div class="page" id="page-mapping">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h2 style="font-size:18px">🔀 字段映射配置 - 江西省人民医院</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="showToast('info','已自动匹配 85 个字段')">🤖 智能匹配</button>
+          <button class="btn btn-outline btn-sm">📥 导入映射</button>
+          <button class="btn btn-outline btn-sm">📤 导出映射</button>
+          <button class="btn btn-primary btn-sm">💾 保存</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2-1">
+        <div class="card">
+          <div class="card-header"><h3>📋 表映射列表</h3></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>平台标准表</th><th>医院实际表</th><th>映射字段</th><th>转换规则</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr style="cursor:pointer" onclick="showMappingDetail('PATIENTS')"><td><strong>PATIENTS</strong><br><span style="font-size:11px;color:var(--text-muted)">患者基本信息</span></td><td>T_PATIENT_INFO</td><td>17/17</td><td>2</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>DIAGNOSIS</strong><br><span style="font-size:11px;color:var(--text-muted)">诊断信息</span></td><td>T_DIAG_INFO</td><td>9/9</td><td>1</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>PROCEDURES</strong><br><span style="font-size:11px;color:var(--text-muted)">手术操作</span></td><td>T_OPERATION</td><td>11/11</td><td>0</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>EMR_RECORD</strong><br><span style="font-size:11px;color:var(--text-muted)">电子病历</span></td><td>T_EMR_CONTENT</td><td>6/6</td><td>0</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>MEDICAL_ORDERS</strong><br><span style="font-size:11px;color:var(--text-muted)">医嘱信息</span></td><td>VW_MEDICAL_ORDERS</td><td>3/3</td><td>1</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>RIS_RESULTS</strong><br><span style="font-size:11px;color:var(--text-muted)">检查报告</span></td><td>T_RIS_RESULT</td><td>6/6</td><td>0</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>EXAM_RESULT</strong><br><span style="font-size:11px;color:var(--text-muted)">检验结果</span></td><td>T_EXAM_RESULT</td><td>16/16</td><td>1</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>PATHOLOGY_REPORT</strong><br><span style="font-size:11px;color:var(--text-muted)">病理报告</span></td><td>T_RIS_RESULT <span class="badge badge-default">筛选</span></td><td>6/6</td><td>0</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>ECG_RESULT</strong><br><span style="font-size:11px;color:var(--text-muted)">心电图</span></td><td>T_ECG_RESULT</td><td>5/5</td><td>0</td><td><span class="badge badge-success">✅</span></td></tr>
+                <tr style="cursor:pointer"><td><strong>UNCATEGORIZED_SURGERIES</strong><br><span style="font-size:11px;color:var(--text-muted)">未归档手术</span></td><td>T_OPERATION <span class="badge badge-default">筛选</span></td><td>5/5</td><td>0</td><td><span class="badge badge-warning">⚠</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" id="mapping-detail-panel">
+          <div class="card-header"><h3>🔍 PATIENTS 字段映射详情</h3></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>#</th><th>平台字段</th><th>医院字段</th><th>类型</th><th>转换规则</th><th>必填</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>SYXH</td><td>PATIENT_ID</td><td>VARCHAR(50)</td><td>-</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td>2</td><td>BLH</td><td>MEDICAL_RECORD_NO</td><td>VARCHAR(50)</td><td>-</td><td><span class="badge badge-default">否</span></td></tr>
+                <tr><td>3</td><td>VISIT_ID</td><td>VISIT_NO</td><td>VARCHAR(50)</td><td>-</td><td><span class="badge badge-default">否</span></td></tr>
+                <tr><td>4</td><td>HZXM</td><td>PATIENT_NAME</td><td>VARCHAR(100)</td><td>-</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td>5</td><td>SEX</td><td>GENDER_CODE</td><td>VARCHAR(10)</td><td><span class="badge badge-info">字典映射</span></td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td>6</td><td>BIRTH</td><td>BIRTH_DATE</td><td>VARCHAR(20)</td><td><span class="badge badge-info">日期格式化</span></td><td><span class="badge badge-default">否</span></td></tr>
+                <tr><td>7</td><td>RYRQ</td><td>ADMIT_DATE</td><td>VARCHAR(20)</td><td><span class="badge badge-info">日期格式化</span></td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td>8</td><td>CYRQ</td><td>DISCHARGE_DATE</td><td>VARCHAR(20)</td><td>-</td><td><span class="badge badge-error">是</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: TEMPLATES ==================== -->
+    <div class="page" id="page-templates">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h2 style="font-size:18px">📋 配置模板管理</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm">📥 导入模板</button>
+          <button class="btn btn-primary btn-sm" onclick="showModal('template-modal')">+ 新建模板</button>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-header"><h3>🏥 SQL Server 标准模板</h3><span class="badge badge-success">推荐</span></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">适用于使用 SQL Server 数据库的医院HIS系统，包含完整的10张标准表映射配置。</p>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+              <div>📊 10 张表映射</div>
+              <div>🔀 85 个字段映射</div>
+              <div>🔄 3 个转换规则</div>
+              <div>📅 更新于 2026-05-10</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-outline btn-sm">👁️ 预览</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('success','模板已应用')">✅ 应用</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🔌 REST API 标准模板</h3></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">适用于通过 REST API 对接的医院系统，包含接口地址、认证方式和字段映射。</p>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+              <div>📊 8 张表映射</div>
+              <div>🔀 68 个字段映射</div>
+              <div>🔑 Bearer Token 认证</div>
+              <div>📅 更新于 2026-05-08</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-outline btn-sm">👁️ 预览</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('success','模板已应用')">✅ 应用</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📄 CSV 文件导入模板</h3></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">适用于通过 CSV/Excel 文件批量导入数据的场景，包含文件格式规范和字段映射。</p>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+              <div>📊 5 张表映射</div>
+              <div>🔀 42 个字段映射</div>
+              <div>📁 CSV UTF-8 编码</div>
+              <div>📅 更新于 2026-05-05</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-outline btn-sm">👁️ 预览</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('success','模板已应用')">✅ 应用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: PREVIEW ==================== -->
+    <div class="page" id="page-preview">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h2 style="font-size:18px">🔍 数据预览 - 江西省人民医院</h2>
+        <div style="display:flex;gap:8px">
+          <select class="form-select" style="width:180px">
+            <option>PATIENTS (患者信息)</option>
+            <option>DIAGNOSIS (诊断信息)</option>
+            <option>PROCEDURES (手术操作)</option>
+            <option>EMR_RECORD (电子病历)</option>
+          </select>
+          <button class="btn btn-outline btn-sm">🔄 刷新</button>
+          <button class="btn btn-outline btn-sm">📤 导出</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 PATIENTS 数据预览</h3>
+          <span style="font-size:12px;color:var(--text-muted)">显示前 10 条 · 共 1,200,000 条</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>SYXH</th><th>BLH</th><th>HZXM</th><th>SEX</th><th>BIRTH</th><th>RYRQ</th><th>CYRQ</th><th>KSDM</th><th>质量</th></tr></thead>
+              <tbody>
+                <tr><td><code>20260001</code></td><td>MR20260001</td><td>张**</td><td>男</td><td>1985-03-15</td><td>2026-05-01</td><td>2026-05-10</td><td>NK001</td><td><span class="badge badge-success">100%</span></td></tr>
+                <tr><td><code>20260002</code></td><td>MR20260002</td><td>李**</td><td>女</td><td>1990-07-22</td><td>2026-05-02</td><td>2026-05-09</td><td>WK002</td><td><span class="badge badge-success">100%</span></td></tr>
+                <tr><td><code>20260003</code></td><td>MR20260003</td><td>王**</td><td>男</td><td>1978-11-08</td><td>2026-05-03</td><td>2026-05-12</td><td>GK003</td><td><span class="badge badge-warning">85%</span></td></tr>
+                <tr><td><code>20260004</code></td><td>MR20260004</td><td>赵**</td><td>女</td><td>1995-01-30</td><td>2026-05-04</td><td>2026-05-11</td><td>NK001</td><td><span class="badge badge-success">100%</span></td></tr>
+                <tr><td><code>20260005</code></td><td>MR20260005</td><td>陈**</td><td>男</td><td>1965-09-14</td><td>2026-05-05</td><td>2026-05-13</td><td>WK002</td><td><span class="badge badge-success">100%</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span style="font-size:12px;color:var(--text-muted)">第 1-5 条，共 1,200,000 条</span>
+          <button class="btn btn-outline btn-sm" disabled>← 上一页</button>
+          <button class="btn btn-outline btn-sm">下一页 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: BATCH ==================== -->
+    <div class="page" id="page-batch">
+      <h2 style="font-size:18px;margin-bottom:20px">📦 批量操作</h2>
+
+      <div class="grid grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>🔍 批量查询</h3></div>
+          <div class="card-body">
+            <div class="alert alert-info">💡 <strong>提示：</strong>≤50 条同步处理，>50 条自动转为异步任务。</div>
+            <div class="form-group">
+              <label class="form-label">首页序号列表 <span class="required">*</span></label>
+              <textarea class="form-textarea" rows="4" placeholder="每行一个首页序号，或用逗号分隔&#10;20260001&#10;20260002&#10;20260003">20260001
+20260002
+20260003</textarea>
+              <div class="form-hint">已输入 3 条，将同步处理</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">数据源</label>
+              <select class="form-select">
+                <option>江西省人民医院 (hospital_a)</option>
+                <option>南昌大学第一附属医院 (hospital_b)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-check"><input type="checkbox" checked> 启用数据脱敏</label>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary" onclick="executeBatchQuery()">🔍 执行批量查询</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📊 批量查询结果</h3></div>
+          <div class="card-body" id="batch-result-area">
+            <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:40px 0">点击"执行批量查询"查看结果</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h3>📋 异步任务列表</h3></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>任务ID</th><th>类型</th><th>数据源</th><th>记录数</th><th>进度</th><th>状态</th><th>提交时间</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>task_20260513_001</code></td><td>批量查询</td><td>hospital_a</td><td>200</td>
+                <td><div class="progress-bar" style="width:100px"><div class="progress-fill green" style="width:100%"></div></div></td>
+                <td><span class="badge badge-success">已完成</span></td><td>2026-05-13 10:30</td>
+              </tr>
+              <tr>
+                <td><code>task_20260513_002</code></td><td>批量查询</td><td>hospital_b</td><td>150</td>
+                <td><div class="progress-bar" style="width:100px"><div class="progress-fill blue" style="width:65%"></div></div></td>
+                <td><span class="badge badge-info">处理中</span></td><td>2026-05-13 11:00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>📤 批量导出</h3></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">数据源</label>
+              <select class="form-select"><option>江西省人民医院 (hospital_a)</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">导出格式</label>
+              <select class="form-select"><option>CSV (UTF-8)</option><option>Excel (.xlsx)</option><option>JSON</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">日期范围</label>
+              <div style="display:flex;gap:8px"><input class="form-input" value="2026-05-01" style="flex:1"><span style="line-height:36px">至</span><input class="form-input" value="2026-05-13" style="flex:1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-primary" onclick="showToast('success','导出任务已提交，预计 30 秒完成')">📤 提交导出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: DATAFLOW ==================== -->
+    <div class="page" id="page-dataflow">
+      <h2 style="font-size:18px;margin-bottom:20px">🌊 数据流监控</h2>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h3>🔄 完整数据流链路</h3></div>
+        <div class="card-body">
+          <div class="dataflow-container">
+            <div class="dataflow-row">
+              <div class="dataflow-box hospital"><h4>🏥 医院HIS</h4><p>SQL Server<br>10.0.0.1:1433</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">JDBC<br>45ms</div></div>
+              <div class="dataflow-box provider"><h4>🔌 JdbcDataProvider</h4><p>连接池: 10<br>活跃: 3</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">RawPatientData<br>12ms</div></div>
+              <div class="dataflow-box engine"><h4>⚙️ FieldMappingEngine</h4><p>10张表<br>85个字段</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">标准化<br>8ms</div></div>
+              <div class="dataflow-box entity"><h4>📦 Entity 体系</h4><p>CaseCoding<br>缓存命中: 92%</p></div>
+              <div class="dataflow-connector"><div class="dataflow-line"></div><div class="dataflow-label">API<br>5ms</div></div>
+              <div class="dataflow-box output"><h4>📤 数据输出</h4><p>QPS: 120<br>P99: 85ms</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:20px">
+        <div class="card stat-card">
+          <div class="stat-icon blue">⚡</div>
+          <div><div class="stat-value">85ms</div><div class="stat-label">平均响应时间 (P50)</div></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon green">📊</div>
+          <div><div class="stat-value">120</div><div class="stat-label">当前 QPS</div></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon blue">🔄</div>
+          <div><div class="stat-value">99.8%</div><div class="stat-label">成功率 (24h)</div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h3>📊 各阶段耗时分布</h3></div>
+          <div class="card-body">
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>JDBC 查询</span><span style="font-weight:600">45ms (53%)</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill blue" style="width:53%"></div></div></div>
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>数据提取</span><span style="font-weight:600">12ms (14%)</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill green" style="width:14%"></div></div></div>
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>字段映射</span><span style="font-weight:600">8ms (9%)</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill green" style="width:9%"></div></div></div>
+            <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>数据标准化</span><span style="font-weight:600">15ms (18%)</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill orange" style="width:18%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>响应输出</span><span style="font-weight:600">5ms (6%)</span></div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill green" style="width:6%"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>⚠️ 最近告警</h3></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>时间</th><th>级别</th><th>描述</th></tr></thead>
+              <tbody>
+                <tr><td>14:30</td><td><span class="badge badge-warning">⚠ 警告</span></td><td>hospital_a 连接池使用率 85%</td></tr>
+                <tr><td>13:15</td><td><span class="badge badge-info">ℹ 信息</span></td><td>hospital_b 数据同步完成 (12,847条)</td></tr>
+                <tr><td>11:00</td><td><span class="badge badge-warning">⚠ 警告</span></td><td>DIAGNOSIS.FLAG 非标准值过滤 23条</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ==================== PAGE: PROTOCOLS ==================== -->
+<div class="page" id="page-protocols">
+  <h2 style="font-size:18px;margin-bottom:20px">📡 医院数据集成协议规范</h2>
+
+  <div class="highlight-box">
+    <h4>📌 文档目的</h4>
+    <p>本文档定义医院数据集成平台与各医院HIS系统之间的数据交换协议规范，涵盖接入方式、数据格式、通信协议、安全认证等核心内容，是医院侧接入方必须遵循的技术标准。</p>
+  </div>
+
+  <!-- 接入方式总览 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🔌 支持的接入方式</h3></div>
+    <div class="card-body">
+      <div class="grid grid-3" style="margin-bottom:20px">
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#dbeafe">🗄️</div>
+          <h4>JDBC 数据库直连</h4>
+          <p>通过JDBC驱动直接连接医院数据库，支持SQL Server、MySQL、Oracle。适用于内网环境，延迟最低。</p>
+          <span class="badge badge-info" style="margin-top:8px">推荐 · 低延迟</span>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#ede9fe">🔗</div>
+          <h4>REST API 接口对接</h4>
+          <p>通过标准RESTful API进行数据交换，支持HTTPS + Bearer Token认证。适用于跨网段/云端部署。</p>
+          <span class="badge badge-info" style="margin-top:8px">灵活 · 跨网段</span>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon" style="background:#d1fae5">📁</div>
+          <h4>文件批量导入</h4>
+          <p>通过CSV/Excel文件批量导入数据，支持定时同步。适用于离线/准实时场景。</p>
+          <span class="badge badge-default" style="margin-top:8px">离线 · 批量</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JDBC协议规范 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🗄️ JDBC 直连协议规范</h3></div>
+    <div class="card-body">
+      <div class="accordion">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAccordion(this)">连接参数规范 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>参数</th><th>说明</th><th>示例值</th><th>必填</th></tr></thead>
+              <tbody>
+                <tr><td><code>host</code></td><td>数据库服务器地址</td><td>10.0.0.1</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>port</code></td><td>数据库端口号</td><td>1433 (SQL Server) / 3306 (MySQL)</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>database</code></td><td>数据库名称</td><td>HIS_A</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>username</code></td><td>只读数据库账号</td><td>his_reader</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>password</code></td><td>数据库密码（加密存储）</td><td>********</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>connectionTimeout</code></td><td>连接超时（秒）</td><td>30</td><td><span class="badge badge-default">否</span></td></tr>
+                <tr><td><code>queryTimeout</code></td><td>查询超时（秒）</td><td>60</td><td><span class="badge badge-default">否</span></td></tr>
+                <tr><td><code>maxRetries</code></td><td>最大重试次数</td><td>3</td><td><span class="badge badge-default">否</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">JDBC URL 构建规则 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <p style="margin-bottom:12px">平台根据数据库类型自动构建JDBC URL，规则如下：</p>
+            <div class="code-block">
+<span class="comment">// SQL Server</span>
+<span class="string">jdbc:sqlserver://{host}:{port};databaseName={database};encrypt=true;trustServerCertificate=true</span>
+
+<span class="comment">// MySQL</span>
+<span class="string">jdbc:mysql://{host}:{port}/{database}?useSSL=true&amp;serverTimezone=Asia/Shanghai&amp;characterEncoding=utf-8</span>
+
+<span class="comment">// Oracle</span>
+<span class="string">jdbc:oracle:thin:@{host}:{port}:{database}</span>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">数据库账号权限要求 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <div class="highlight-box warning">
+              <h4>⚠️ 安全要求：仅需只读权限</h4>
+              <p>平台不会对医院数据库执行任何写操作（INSERT/UPDATE/DELETE），仅需以下最小权限：</p>
+            </div>
+            <table class="protocol-table">
+              <thead><tr><th>权限</th><th>说明</th><th>必需</th></tr></thead>
+              <tbody>
+                <tr><td><code>SELECT</code></td><td>查询数据表</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>CONNECT</code></td><td>数据库连接</td><td><span class="badge badge-error">是</span></td></tr>
+                <tr><td><code>VIEW DEFINITION</code></td><td>查看表结构（用于元数据查询）</td><td><span class="badge badge-warning">建议</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REST API协议规范 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>🔗 REST API 协议规范</h3></div>
+    <div class="card-body">
+      <div class="accordion">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAccordion(this)">通用规范 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>项目</th><th>规范</th></tr></thead>
+              <tbody>
+                <tr><td>传输协议</td><td>HTTPS (TLS 1.2+)</td></tr>
+                <tr><td>数据格式</td><td>JSON (Content-Type: application/json)</td></tr>
+                <tr><td>字符编码</td><td>UTF-8</td></tr>
+                <tr><td>认证方式</td><td>Bearer Token (Authorization header)</td></tr>
+                <tr><td>超时设置</td><td>连接超时 10s，读取超时 30s</td></tr>
+                <tr><td>分页规范</td><td>pageNum (从1开始) + pageSize (最大200)</td></tr>
+                <tr><td>日期格式</td><td>yyyy-MM-dd HH:mm:ss (统一使用东八区)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">标准响应格式 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <div class="code-block">
+<span class="annotation">@JsonProperty</span>
+<span class="keyword">public class</span> <span class="type">ApiResponse</span>&lt;T&gt; {
+    <span class="keyword">int</span> code;        <span class="comment">// 200-成功, 400-参数错误, 404-未找到, 500-服务器错误</span>
+    <span class="type">String</span> message;   <span class="comment">// 返回消息描述</span>
+    T data;          <span class="comment">// 业务数据对象</span>
+    <span class="type">String</span> timestamp; <span class="comment">// ISO 8601 时间戳</span>
+    <span class="keyword">long</span> duration;   <span class="comment">// 处理耗时(毫秒)</span>
+}
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">API 端点列表 <span class="arrow">▼</span></div>
+          <div class="accordion-body">
+            <table class="protocol-table">
+              <thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><span class="method get">GET</span></td><td><code>/api/patient/{syxh}</code></td><td>根据首页序号查询患者</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/patient/search/params</code></td><td>多条件分页搜索</td></tr>
+                <tr><td><span class="method get">GET</span></td><td><code>/api/patient/search?keyword=</code></td><td>关键字模糊搜索</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/batch/query</code></td><td>批量查询（≤50同步，>50异步）</td></tr>
+                <tr><td><span class="method get">GET</span></td><td><code>/api/batch/task/{taskId}</code></td><td>异步任务进度查询</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/batch/export/json</code></td><td>批量导出JSON</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/batch/validate</code></td><td>批量数据质量校验</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文件导入协议 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📁 文件导入协议规范</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>项目</th><th>规范</th></tr></thead>
+        <tbody>
+          <tr><td>支持格式</td><td>CSV (UTF-8 BOM)、Excel (.xlsx)</td></tr>
+          <tr><td>CSV分隔符</td><td>逗号 (,)</td></tr>
+          <tr><td>CSV引号</td><td>双引号 (") 包裹含特殊字符的字段</td></tr>
+          <tr><td>首行</td><td>必须为列名（字段名）</td></tr>
+          <tr><td>编码</td><td>UTF-8 with BOM（确保中文兼容）</td></tr>
+          <tr><td>换行符</td><td>CRLF (\r\n) 或 LF (\n)</td></tr>
+          <tr><td>日期格式</td><td>yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss</td></tr>
+          <tr><td>NULL表示</td><td>空字符串或 \N</td></tr>
+          <tr><td>单文件最大</td><td>500MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE: ARCHITECTURE ==================== -->
+<div class="page" id="page-architecture">
+  <h2 style="font-size:18px;margin-bottom:20px">🏗️ 系统架构详解</h2>
+
+  <div class="highlight-box">
+    <h4>📌 架构设计原则</h4>
+    <p>分层架构 · 策略模式 · 桥接模式 · 渐进式集成 · 配置驱动 · 安全合规</p>
+  </div>
+
+  <!-- 分层架构图 -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><h3>📐 五层分层架构</h3></div>
+    <div class="card-body">
+      <div class="arch-layers">
+        <div class="arch-layer presentation">
+          <div class="arch-layer-icon presentation">🖥️</div>
+          <div class="arch-layer-content">
+            <h4>表现层 (Presentation Layer)</h4>
+            <p>React 18 + TypeScript + Vite + Tailwind CSS + Zustand 状态管理</p>
+          </div>
+          <div class="arch-layer-tech">医院配置界面 · 数据预览 · 批量操作 · 监控面板</div>
+        </div>
+        <div class="arch-layer business">
+          <div class="arch-layer-icon business">⚙️</div>
+          <div class="arch-layer-content">
+            <h4>业务逻辑层 (Business Layer)</h4>
+            <p>Spring Boot 3.x + 策略模式 + 桥接模式</p>
+          </div>
+          <div class="arch-layer-tech">PatientService · HospitalDataIntegrationService · DataQualityValidator</div>
+        </div>
+        <div class="arch-layer integration">
+          <div class="arch-layer-icon integration">🔌</div>
+          <div class="arch-layer-content">
+            <h4>集成适配层 (Integration Layer)</h4>
+            <p>IHospitalDataProvider 接口 + FieldMappingEngine + TransformRuleExecutor</p>
+          </div>
+          <div class="arch-layer-tech">JdbcDataProvider · ApiDataProvider · FileDataProvider · HospitalDataProviderManager</div>
+        </div>
+        <div class="arch-layer data">
+          <div class="arch-layer-icon data">🗄️</div>
+          <div class="arch-layer-content">
+            <h4>数据持久层 (Data Layer)</h4>
+            <p>MyBatis Plus + 多数据源动态路由 + 连接池管理</p>
+          </div>
+          <div class="arch-layer-tech">Entity体系 (10张标准表) · Mapper/XML · 数据缓存</div>
+        </div>
+        <div class="arch-layer infrastructure">
+          <div class="arch-layer-icon infrastructure">☁️</div>
+          <div class="arch-layer-content">
+            <h4>基础设施层 (Infrastructure Layer)</h4>
+            <p>Spring Boot · 日志 · 安全 · 监控 · 配置中心</p>
+          </div>
+          <div class="arch-layer-tech">SLF4J/Logback · DataMaskingUtil · ConnectionTester · Actuator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心设计模式 -->
+  <div class="grid grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header"><h3>🎯 策略模式：多数据源路由</h3></div>
+      <div class="card-body">
+        <div class="diagram-box">
+          <svg width="100%" height="200" viewBox="0 0 500 200">
+            <rect x="160" y="10" width="180" height="40" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+            <text x="250" y="35" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">PatientDataSourceStrategy</text>
+            <line x1="250" y1="50" x2="250" y2="70" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="80" y1="70" x2="420" y2="70" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="80" y1="70" x2="80" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="250" y1="70" x2="250" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="420" y1="70" x2="420" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="20" y="90" width="120" height="40" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+            <text x="80" y="115" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">DatabaseStrategy</text>
+            <rect x="190" y="90" width="120" height="40" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+            <text x="250" y="115" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">JsonFileStrategy</text>
+            <rect x="360" y="90" width="120" height="40" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4"/>
+            <text x="420" y="115" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">HospitalProvider</text>
+            <text x="250" y="170" text-anchor="middle" font-size="11" fill="#64748b">← 现有策略 →  ← 扩展策略</text>
+          </svg>
+        </div>
+        <p style="font-size:12px;color:var(--text-secondary)">在现有 PatientDataSourceStrategy 基础上扩展 HospitalDataProvider 体系，通过配置开关控制新旧体系切换。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>🌉 桥接模式：新旧体系集成</h3></div>
+      <div class="card-body">
+        <div class="diagram-box">
+          <svg width="100%" height="200" viewBox="0 0 500 200">
+            <rect x="30" y="30" width="140" height="50" rx="6" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="100" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b21b6">IHospitalDataProvider</text>
+            <text x="100" y="68" text-anchor="middle" font-size="10" fill="#7c3aed">(新接口)</text>
+            <rect x="330" y="30" width="140" height="50" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+            <text x="400" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#1e40af">Entity 体系</text>
+            <text x="400" y="68" text-anchor="middle" font-size="10" fill="#2563eb">(现有实体)</text>
+            <rect x="180" y="120" width="140" height="50" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+            <text x="250" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">HospitalData</text>
+            <text x="250" y="158" text-anchor="middle" font-size="10" fill="#059669">IntegrationService</text>
+            <line x1="170" y1="55" x2="180" y2="135" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <line x1="330" y1="55" x2="320" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="140" y="100" text-anchor="middle" font-size="10" fill="#64748b">RawPatientData</text>
+            <text x="370" y="100" text-anchor="middle" font-size="10" fill="#64748b">CaseCoding</text>
+          </svg>
+        </div>
+        <p style="font-size:12px;color:var(--text-secondary)">HospitalDataIntegrationService 作为桥接层，将 IHospitalDataProvider 的 RawPatientData 转换为现有 Entity 体系。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心组件关系 -->
+  <div class="card">
+    <div class="card-header"><h3>🧩 核心组件依赖关系</h3></div>
+    <div class="card-body">
+      <table class="protocol-table">
+        <thead><tr><th>组件</th><th>类型</th><th>依赖</th><th>职责</th></tr></thead>
+        <tbody>
+          <tr><td><code>IHospitalDataProvider</code></td><td>接口</td><td>-</td><td>医院数据提供者抽象，定义 extract/validate 契约</td></tr>
+          <tr><td><code>JdbcDataProvider</code></td><td>实现类</td><td>FieldMappingEngine</td><td>JDBC直连方式获取医院数据</td></tr>
+          <tr><td><code>ApiDataProvider</code></td><td>实现类</td><td>FieldMappingEngine</td><td>REST API方式获取医院数据</td></tr>
+          <tr><td><code>FileDataProvider</code></td><td>实现类</td><td>FieldMappingEngine</td><td>文件导入方式获取医院数据</td></tr>
+          <tr><td><code>HospitalDataProviderManager</code></td><td>管理器</td><td>IHospitalDataProvider</td><td>多医院实例管理、路由分发、生命周期</td></tr>
+          <tr><td><code>FieldMappingEngine</code></td><td>引擎</td><td>TransformRuleExecutor</td><td>字段名映射、转换规则执行、SQL生成</td></tr>
+          <tr><td><code>TransformRuleExecutor</code></td><td>执行器</td><td>-</td><td>FORMAT/DICT/EXPRESSION 三种转换规则</td></tr>
+          <tr><td><code>HospitalDataIntegrationService</code></td><td>桥接服务</td><td>Manager + Converter</td><td>桥接新旧体系，RawPatientData→Entity</td></tr>
+          <tr><td><code>DataQualityValidator</code></td><td>校验器</td><td>-</td><td>数据完整性、格式、一致性校验</td></tr>
+          <tr><td><code>HospitalConfigController</code></td><td>控制器</td><td>Manager + Service</td><td>配置管理 REST API</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-overlay" id="template-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>📋 从模板加载配置</h3><button class="modal-close" onclick="closeModal('template-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">选择模板</label><select class="form-select"><option>SQL Server 标准模板 (10表, 85字段)</option><option>REST API 标准模板 (8表, 68字段)</option><option>CSV 文件导入模板 (5表, 42字段)</option></select></div>
+      <div class="alert alert-info">💡 加载模板将自动填充医院信息、连接配置和字段映射。您可以在后续步骤中修改。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('template-modal')">取消</button>
+      <button class="btn btn-primary" onclick="closeModal('template-modal');showToast('success','模板已加载，配置已自动填充')">✅ 加载模板</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+// ===== 页面导航 =====
+function navigateTo(pageName) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById('page-' + pageName);
+  if (page) page.classList.add('active');
+
+  const navItem = document.querySelector('[data-page="' + pageName + '"]');
+  if (navItem) navItem.classList.add('active');
+
+  updateBreadcrumb(pageName);
+}
+
+function updateBreadcrumb(pageName) {
+  const breadcrumbMap = {
+    dashboard: '工作台 / <span>系统概览</span>',
+    hospitals: '医院管理 / <span>医院列表</span>',
+    wizard: '医院管理 / <span>接入向导</span>',
+    datasource: '配置管理 / <span>数据源配置</span>',
+    mapping: '配置管理 / <span>字段映射</span>',
+    templates: '配置管理 / <span>配置模板</span>',
+    preview: '数据操作 / <span>数据预览</span>',
+    batch: '数据操作 / <span>批量操作</span>',
+    dataflow: '监控 / <span>数据流监控</span>',
+    protocols: '技术文档 / <span>集成协议规范</span>',
+    architecture: '技术文档 / <span>系统架构详解</span>',
+    'dataflow-spec': '技术文档 / <span>数据流规范</span>',
+    requirements: '技术文档 / <span>技术需求与环境</span>',
+    implementation: '技术文档 / <span>实施指南</span>',
+    compatibility: '技术文档 / <span>兼容性说明</span>',
+    security: '技术文档 / <span>安全与隐私合规</span>',
+    testing: '技术文档 / <span>测试验证</span>'
+  };
+  document.getElementById('breadcrumb').innerHTML = breadcrumbMap[pageName] || pageName;
+}
+
+// ===== 侧边栏导航点击 =====
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    const pageName = this.getAttribute('data-page');
+    if (pageName) navigateTo(pageName);
+  });
+});
+
+// ===== 接入向导步骤切换 =====
+let currentWizardStep = 1;
+
+function wizardNext(step) {
+  document.getElementById('wiz-step-' + currentWizardStep).style.display = 'none';
+  document.getElementById('wiz-step-' + step).style.display = 'block';
+  currentWizardStep = step;
+  updateStepper();
+}
+
+function wizardPrev(step) {
+  document.getElementById('wiz-step-' + currentWizardStep).style.display = 'none';
+  document.getElementById('wiz-step-' + step).style.display = 'block';
+  currentWizardStep = step;
+  updateStepper();
+}
+
+function updateStepper() {
+  document.querySelectorAll('#wizard-stepper .stepper-step').forEach(s => {
+    const stepNum = parseInt(s.getAttribute('data-step'));
+    s.classList.remove('active', 'completed');
+    if (stepNum < currentWizardStep) s.classList.add('completed');
+    if (stepNum === currentWizardStep) s.classList.add('active');
+  });
+}
+
+// ===== 手风琴折叠/展开 =====
+function toggleAccordion(header) {
+  const item = header.parentElement;
+  item.classList.toggle('open');
+}
+
+// ===== 向导中接入方式切换 =====
+function toggleWizConnectionFields() {
+  const type = document.getElementById('wiz-provider-type').value;
+  const dbGroup = document.getElementById('wiz-db-type-group');
+  const jdbcFields = document.getElementById('wiz-jdbc-fields');
+  if (dbGroup) dbGroup.style.display = type === 'jdbc' ? '' : 'none';
+  if (jdbcFields) jdbcFields.style.display = type === 'jdbc' ? '' : 'none';
+}
+
+// ===== 连接测试 =====
+function testConnection() {
+  const resultEl = document.getElementById('conn-test-result');
+  if (resultEl) {
+    resultEl.innerHTML = '<span style="color:var(--success)">⏳ 正在测试连接...</span>';
+    setTimeout(() => {
+      resultEl.innerHTML = '<span style="color:var(--success)">✅ 连接成功！耗时 45ms · SQL Server 2019 · 10张表可访问</span>';
+      showToast('success', '数据库连接测试成功');
+    }, 800);
+  } else {
+    showToast('success', '数据库连接测试成功 · 耗时 45ms');
+  }
+}
+
+// ===== 批量查询 =====
+function executeBatchQuery() {
+  const resultArea = document.getElementById('batch-result-area');
+  resultArea.innerHTML = '<div style="text-align:center;padding:20px">⏳ 正在查询...</div>';
+
+  setTimeout(() => {
+    resultArea.innerHTML = `
+      <div class="alert alert-success">✅ 批量查询完成 · 3/3 条成功 · 耗时 120ms</div>
+      <table>
+        <thead><tr><th>SYXH</th><th>姓名</th><th>入院日期</th><th>出院日期</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td><code>20260001</code></td><td>张**</td><td>2026-05-01</td><td>2026-05-10</td><td><span class="badge badge-success">成功</span></td></tr>
+          <tr><td><code>20260002</code></td><td>李**</td><td>2026-05-02</td><td>2026-05-09</td><td><span class="badge badge-success">成功</span></td></tr>
+          <tr><td><code>20260003</code></td><td>王**</td><td>2026-05-03</td><td>2026-05-12</td><td><span class="badge badge-success">成功</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-secondary)">
+        📊 成功: 3 | 失败: 0 | 部分成功: 0 | 耗时: 120ms
+      </div>
+    `;
+    showToast('success', '批量查询完成：3/3 条成功');
+  }, 600);
+}
+
+// ===== 映射详情 =====
+function showMappingDetail(tableName) {
+  const panel = document.getElementById('mapping-detail-panel');
+  if (panel) {
+    const header = panel.querySelector('.card-header h3');
+    if (header) header.textContent = '🔍 ' + tableName + ' 字段映射详情';
+  }
+}
+
+// ===== Modal =====
+function showModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+});
+
+// ===== Toast =====
+function showToast(type, message) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+  toast.innerHTML = '<span>' + (icons[type] || '') + '</span> ' + message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; }, 3000);
+  setTimeout(() => { toast.remove(); }, 3500);
+}
+
+// ===== 键盘快捷键 =====
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey || e.metaKey) {
+    switch(e.key) {
+      case '1': e.preventDefault(); navigateTo('dashboard'); break;
+      case '2': e.preventDefault(); navigateTo('hospitals'); break;
+      case '3': e.preventDefault(); navigateTo('wizard'); break;
+      case '4': e.preventDefault(); navigateTo('mapping'); break;
+      case '5': e.preventDefault(); navigateTo('batch'); break;
+      case 's': e.preventDefault(); showToast('info', '配置已保存 (Ctrl+S)'); break;
+    }
+  }
+});
+
+// ===== 初始化 =====
+console.log('🏥 医院数据集成系统 - 产品原型 v2.0');
+console.log('📋 快捷键: Ctrl+1 工作台 | Ctrl+2 医院列表 | Ctrl+3 接入向导 | Ctrl+4 字段映射 | Ctrl+5 批量操作 | Ctrl+S 保存');
+</script>
+
+</body>
+</html>
