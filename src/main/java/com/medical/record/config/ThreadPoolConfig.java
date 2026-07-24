@@ -1,6 +1,7 @@
 package com.medical.record.config;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -16,10 +17,11 @@ import java.util.concurrent.ThreadPoolExecutor;
  * @author medical-record-system
  * @version 1.0
  */
-@Slf4j
 @Configuration
 @EnableAsync
 public class ThreadPoolConfig {
+    
+    private static final Logger log = LoggerFactory.getLogger(ThreadPoolConfig.class);
     
     /**
      * 配置用于病例编码处理的线程池

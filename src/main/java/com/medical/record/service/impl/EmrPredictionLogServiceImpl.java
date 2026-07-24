@@ -8,7 +8,6 @@ import com.medical.record.entity.EmrPredictionLog;
 import com.medical.record.mapper.EmrPredictionLogMapper;
 import com.medical.record.service.IEmrPredictionLogService;
 import com.medical.record.util.PredictionResponseParser;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +21,10 @@ import java.time.format.DateTimeFormatter;
  * 预测日志服务实现类
  * 用于异步保存大模型预测日志到medical_prediction_db库
  */
-@Slf4j
 @Service
 public class EmrPredictionLogServiceImpl implements IEmrPredictionLogService {
+
+    private static final Logger log = LoggerFactory.getLogger(EmrPredictionLogServiceImpl.class);
 
     @Autowired
     private EmrPredictionLogMapper emrPredictionLogMapper;

@@ -1,16 +1,7 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * 检查报告实体类
- * 
- * @author System
- * @version 1.0.0
- */
-@Data
 public class ExamReport implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -22,4 +13,19 @@ public class ExamReport implements Serializable {
     private String result;
     private String referenceRange;
     private String status;
+
+    public String getReportId() { return reportId; }
+    public void setReportId(String reportId) { this.reportId = reportId; }
+    public String getExamType() { return examType; }
+    public void setExamType(String examType) { this.examType = examType; }
+    public String getExamName() { return examName; }
+    public void setExamName(String examName) { this.examName = examName; }
+    public String getExamDate() { return examDate; }
+    public void setExamDate(String examDate) { this.examDate = examDate; }
+    public String getResult() { return result; }
+    public void setResult(String result) { this.result = result; }
+    public String getReferenceRange() { return referenceRange; }
+    public void setReferenceRange(String referenceRange) { this.referenceRange = referenceRange; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }

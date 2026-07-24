@@ -1,75 +1,46 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * 三方编码对比结果实体类
- * 用于存储AI预测、临床医生填写、人工审核三方的编码对比结果
- * 
- * @author System
- * @version 1.0.0
- */
-@Data
 public class TripleCodingCompareResult implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 首页序号
-     */
     private String syxh;
-
-    /**
-     * 病案号
-     */
     private String bah;
-
     private String outdate;
-
-    /**
-     * AI预测代码 (从medical_record_prediction表flag=0获取)
-     */
     private String aiPredictionCode;
-
-    /**
-     * AI预测名称
-     */
     private String aiPredictionName;
-
-    /**
-     * 临床医生填写代码 (从VW_BRZDQK表zdlx=0获取)
-     */
     private String clinicalCode;
-
-    /**
-     * 临床医生填写名称
-     */
     private String clinicalName;
-
-    /**
-     * 人工审核代码 (从vw_icde_yy表flag=31获取)
-     */
     private String reviewCode;
-
-    /**
-     * 人工审核名称
-     */
     private String reviewName;
-
-    /**
-     * AI预测与临床是否一致
-     */
     private Boolean aiVsClinicalMatch;
-
-    /**
-     * AI预测与审核是否一致
-     */
     private Boolean aiVsReviewMatch;
-
-    /**
-     * 临床与审核是否一致
-     */
     private Boolean clinicalVsReviewMatch;
+
+    public String getSyxh() { return syxh; }
+    public void setSyxh(String syxh) { this.syxh = syxh; }
+    public String getBah() { return bah; }
+    public void setBah(String bah) { this.bah = bah; }
+    public String getOutdate() { return outdate; }
+    public void setOutdate(String outdate) { this.outdate = outdate; }
+    public String getAiPredictionCode() { return aiPredictionCode; }
+    public void setAiPredictionCode(String aiPredictionCode) { this.aiPredictionCode = aiPredictionCode; }
+    public String getAiPredictionName() { return aiPredictionName; }
+    public void setAiPredictionName(String aiPredictionName) { this.aiPredictionName = aiPredictionName; }
+    public String getClinicalCode() { return clinicalCode; }
+    public void setClinicalCode(String clinicalCode) { this.clinicalCode = clinicalCode; }
+    public String getClinicalName() { return clinicalName; }
+    public void setClinicalName(String clinicalName) { this.clinicalName = clinicalName; }
+    public String getReviewCode() { return reviewCode; }
+    public void setReviewCode(String reviewCode) { this.reviewCode = reviewCode; }
+    public String getReviewName() { return reviewName; }
+    public void setReviewName(String reviewName) { this.reviewName = reviewName; }
+    public Boolean getAiVsClinicalMatch() { return aiVsClinicalMatch; }
+    public void setAiVsClinicalMatch(Boolean aiVsClinicalMatch) { this.aiVsClinicalMatch = aiVsClinicalMatch; }
+    public Boolean getAiVsReviewMatch() { return aiVsReviewMatch; }
+    public void setAiVsReviewMatch(Boolean aiVsReviewMatch) { this.aiVsReviewMatch = aiVsReviewMatch; }
+    public Boolean getClinicalVsReviewMatch() { return clinicalVsReviewMatch; }
+    public void setClinicalVsReviewMatch(Boolean clinicalVsReviewMatch) { this.clinicalVsReviewMatch = clinicalVsReviewMatch; }
 }

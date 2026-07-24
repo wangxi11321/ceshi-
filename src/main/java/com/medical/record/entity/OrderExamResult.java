@@ -1,70 +1,40 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * HIS医嘱检验报告实体类 (orderDb/THIS4)
- * 从 ZY_BRSYK + VW_YS_REPORT + VW_SF_YJJGK + SF_YS_REPORT_CLASS 联合查询
- * 对应 LIS 类型检验报告
- *
- * @author System
- * @version 1.0.0
- */
-@Data
 public class OrderExamResult implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 首页序号
-     */
     private String syxh;
-
-    /**
-     * 报告号 (repno)
-     */
     private String repno;
-
-    /**
-     * 报告类别名称 (replbmc) -> 对应检验项目名
-     */
     private String replbmc;
-
-    /**
-     * 报告日期 (reprq)
-     */
     private String reprq;
-
-    /**
-     * 项目代码 (xmdm)
-     */
     private String xmdm;
-
-    /**
-     * 项目名称 (xmmc)
-     */
     private String xmmc;
-
-    /**
-     * 项目结果 (xmjg)
-     */
     private String xmjg;
-
-    /**
-     * 项目单位 (xmdw)
-     */
     private String xmdw;
-
-    /**
-     * 结果参考值 (jgckz)
-     */
     private String jgckz;
-
-    /**
-     * 高低标志 (gdbz)
-     */
     private String gdbz;
 
+    public String getSyxh() { return syxh; }
+    public void setSyxh(String syxh) { this.syxh = syxh; }
+    public String getRepno() { return repno; }
+    public void setRepno(String repno) { this.repno = repno; }
+    public String getReplbmc() { return replbmc; }
+    public void setReplbmc(String replbmc) { this.replbmc = replbmc; }
+    public String getReprq() { return reprq; }
+    public void setReprq(String reprq) { this.reprq = reprq; }
+    public String getXmdm() { return xmdm; }
+    public void setXmdm(String xmdm) { this.xmdm = xmdm; }
+    public String getXmmc() { return xmmc; }
+    public void setXmmc(String xmmc) { this.xmmc = xmmc; }
+    public String getXmjg() { return xmjg; }
+    public void setXmjg(String xmjg) { this.xmjg = xmjg; }
+    public String getXmdw() { return xmdw; }
+    public void setXmdw(String xmdw) { this.xmdw = xmdw; }
+    public String getJgckz() { return jgckz; }
+    public void setJgckz(String jgckz) { this.jgckz = jgckz; }
+    public String getGdbz() { return gdbz; }
+    public void setGdbz(String gdbz) { this.gdbz = gdbz; }
 }

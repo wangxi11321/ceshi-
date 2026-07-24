@@ -2,7 +2,8 @@ package com.medical.record.service.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -16,9 +17,9 @@ import java.util.Map;
  * 用于VLLMIntegrationService的buildMedicalTextQuery方法
  */
 @Component
-@Slf4j
 public class JsonToMedicalTextConverter {
     
+    private static final Logger log = LoggerFactory.getLogger(JsonToMedicalTextConverter.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
     
     /**

@@ -1,66 +1,33 @@
 package com.medical.record.dto.ai;
 
-import lombok.Data;
-
 import java.util.List;
 import java.util.Map;
 
-/**
- * AI服务响应DTO
- * 标准化AI功能模块的响应格式
- * 
- * 设计说明：
- * 1. 统一的响应结构，便于前端处理
- * 2. 包含置信度和证据支持
- * 3. 支持错误恢复信息
- * 
- * @author System
- * @version 1.0.0
- */
-@Data
 public class AiServiceResponse {
     
-    /**
-     * 响应状态
-     * 可选值：success（成功）、partial（部分成功）、error（失败）
-     */
     private String status;
-    
-    /**
-     * 响应码
-     * 200-成功，400-参数错误，500-服务错误，503-超时
-     */
     private Integer code;
-    
-    /**
-     * 响应消息
-     */
     private String message;
-    
-    /**
-     * 请求ID
-     */
     private String requestId;
-    
-    /**
-     * 响应数据
-     */
     private ResponseData data;
-    
-    /**
-     * 处理时间（毫秒）
-     */
     private Long processingTimeMs;
-    
-    /**
-     * 错误恢复建议
-     */
     private RecoverySuggestion recovery;
-    
-    /**
-     * 响应数据
-     */
-    @Data
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public Integer getCode() { return code; }
+    public void setCode(Integer code) { this.code = code; }
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
+    public String getRequestId() { return requestId; }
+    public void setRequestId(String requestId) { this.requestId = requestId; }
+    public ResponseData getData() { return data; }
+    public void setData(ResponseData data) { this.data = data; }
+    public Long getProcessingTimeMs() { return processingTimeMs; }
+    public void setProcessingTimeMs(Long processingTimeMs) { this.processingTimeMs = processingTimeMs; }
+    public RecoverySuggestion getRecovery() { return recovery; }
+    public void setRecovery(RecoverySuggestion recovery) { this.recovery = recovery; }
+
     public static class ResponseData {
         private String diagnosisSuggestion;
         private Double confidence;
@@ -69,87 +36,129 @@ public class AiServiceResponse {
         private RiskAssessment riskAssessment;
         private List<TreatmentRecommendation> recommendations;
         private AnalysisResult analysis;
+
+        public String getDiagnosisSuggestion() { return diagnosisSuggestion; }
+        public void setDiagnosisSuggestion(String diagnosisSuggestion) { this.diagnosisSuggestion = diagnosisSuggestion; }
+        public Double getConfidence() { return confidence; }
+        public void setConfidence(Double confidence) { this.confidence = confidence; }
+        public List<String> getEvidence() { return evidence; }
+        public void setEvidence(List<String> evidence) { this.evidence = evidence; }
+        public List<String> getDifferentialDiagnoses() { return differentialDiagnoses; }
+        public void setDifferentialDiagnoses(List<String> differentialDiagnoses) { this.differentialDiagnoses = differentialDiagnoses; }
+        public RiskAssessment getRiskAssessment() { return riskAssessment; }
+        public void setRiskAssessment(RiskAssessment riskAssessment) { this.riskAssessment = riskAssessment; }
+        public List<TreatmentRecommendation> getRecommendations() { return recommendations; }
+        public void setRecommendations(List<TreatmentRecommendation> recommendations) { this.recommendations = recommendations; }
+        public AnalysisResult getAnalysis() { return analysis; }
+        public void setAnalysis(AnalysisResult analysis) { this.analysis = analysis; }
     }
-    
-    /**
-     * 风险评估
-     */
-    @Data
+
     public static class RiskAssessment {
         private String overallRisk;
         private Double riskScore;
         private List<RiskFactor> riskFactors;
         private List<String> warnings;
+
+        public String getOverallRisk() { return overallRisk; }
+        public void setOverallRisk(String overallRisk) { this.overallRisk = overallRisk; }
+        public Double getRiskScore() { return riskScore; }
+        public void setRiskScore(Double riskScore) { this.riskScore = riskScore; }
+        public List<RiskFactor> getRiskFactors() { return riskFactors; }
+        public void setRiskFactors(List<RiskFactor> riskFactors) { this.riskFactors = riskFactors; }
+        public List<String> getWarnings() { return warnings; }
+        public void setWarnings(List<String> warnings) { this.warnings = warnings; }
     }
-    
-    /**
-     * 风险因素
-     */
-    @Data
+
     public static class RiskFactor {
         private String factor;
         private String level;
         private Double weight;
         private String description;
+
+        public String getFactor() { return factor; }
+        public void setFactor(String factor) { this.factor = factor; }
+        public String getLevel() { return level; }
+        public void setLevel(String level) { this.level = level; }
+        public Double getWeight() { return weight; }
+        public void setWeight(Double weight) { this.weight = weight; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
     }
-    
-    /**
-     * 治疗建议
-     */
-    @Data
+
     public static class TreatmentRecommendation {
         private String type;
         private String description;
         private String priority;
         private List<String> rationale;
+
+        public String getType() { return type; }
+        public void setType(String type) { this.type = type; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
+        public String getPriority() { return priority; }
+        public void setPriority(String priority) { this.priority = priority; }
+        public List<String> getRationale() { return rationale; }
+        public void setRationale(List<String> rationale) { this.rationale = rationale; }
     }
-    
-    /**
-     * 分析结果
-     */
-    @Data
+
     public static class AnalysisResult {
         private TrendAnalysis trend;
         private AnomalyDetection anomaly;
         private ComparisonAnalysis comparison;
+
+        public TrendAnalysis getTrend() { return trend; }
+        public void setTrend(TrendAnalysis trend) { this.trend = trend; }
+        public AnomalyDetection getAnomaly() { return anomaly; }
+        public void setAnomaly(AnomalyDetection anomaly) { this.anomaly = anomaly; }
+        public ComparisonAnalysis getComparison() { return comparison; }
+        public void setComparison(ComparisonAnalysis comparison) { this.comparison = comparison; }
     }
-    
-    /**
-     * 趋势分析
-     */
-    @Data
+
     public static class TrendAnalysis {
         private String indicator;
         private String trend;
         private Double slope;
         private String prediction;
         private List<DataPoint> dataPoints;
+
+        public String getIndicator() { return indicator; }
+        public void setIndicator(String indicator) { this.indicator = indicator; }
+        public String getTrend() { return trend; }
+        public void setTrend(String trend) { this.trend = trend; }
+        public Double getSlope() { return slope; }
+        public void setSlope(Double slope) { this.slope = slope; }
+        public String getPrediction() { return prediction; }
+        public void setPrediction(String prediction) { this.prediction = prediction; }
+        public List<DataPoint> getDataPoints() { return dataPoints; }
+        public void setDataPoints(List<DataPoint> dataPoints) { this.dataPoints = dataPoints; }
     }
-    
-    /**
-     * 数据点
-     */
-    @Data
+
     public static class DataPoint {
         private String date;
         private Double value;
         private String status;
+
+        public String getDate() { return date; }
+        public void setDate(String date) { this.date = date; }
+        public Double getValue() { return value; }
+        public void setValue(Double value) { this.value = value; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
     }
-    
-    /**
-     * 异常检测
-     */
-    @Data
+
     public static class AnomalyDetection {
         private Boolean hasAnomaly;
         private List<AnomalyItem> anomalies;
         private List<String> alerts;
+
+        public Boolean getHasAnomaly() { return hasAnomaly; }
+        public void setHasAnomaly(Boolean hasAnomaly) { this.hasAnomaly = hasAnomaly; }
+        public List<AnomalyItem> getAnomalies() { return anomalies; }
+        public void setAnomalies(List<AnomalyItem> anomalies) { this.anomalies = anomalies; }
+        public List<String> getAlerts() { return alerts; }
+        public void setAlerts(List<String> alerts) { this.alerts = alerts; }
     }
-    
-    /**
-     * 异常项
-     */
-    @Data
+
     public static class AnomalyItem {
         private String indicator;
         private String date;
@@ -157,44 +166,69 @@ public class AiServiceResponse {
         private String expectedRange;
         private String severity;
         private String description;
+
+        public String getIndicator() { return indicator; }
+        public void setIndicator(String indicator) { this.indicator = indicator; }
+        public String getDate() { return date; }
+        public void setDate(String date) { this.date = date; }
+        public Double getValue() { return value; }
+        public void setValue(Double value) { this.value = value; }
+        public String getExpectedRange() { return expectedRange; }
+        public void setExpectedRange(String expectedRange) { this.expectedRange = expectedRange; }
+        public String getSeverity() { return severity; }
+        public void setSeverity(String severity) { this.severity = severity; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
     }
-    
-    /**
-     * 对比分析
-     */
-    @Data
+
     public static class ComparisonAnalysis {
         private String baseline;
         private List<ComparisonItem> comparisons;
+
+        public String getBaseline() { return baseline; }
+        public void setBaseline(String baseline) { this.baseline = baseline; }
+        public List<ComparisonItem> getComparisons() { return comparisons; }
+        public void setComparisons(List<ComparisonItem> comparisons) { this.comparisons = comparisons; }
     }
-    
-    /**
-     * 对比项
-     */
-    @Data
+
     public static class ComparisonItem {
         private String indicator;
         private Double currentValue;
         private Double baselineValue;
         private Double changePercent;
         private String status;
+
+        public String getIndicator() { return indicator; }
+        public void setIndicator(String indicator) { this.indicator = indicator; }
+        public Double getCurrentValue() { return currentValue; }
+        public void setCurrentValue(Double currentValue) { this.currentValue = currentValue; }
+        public Double getBaselineValue() { return baselineValue; }
+        public void setBaselineValue(Double baselineValue) { this.baselineValue = baselineValue; }
+        public Double getChangePercent() { return changePercent; }
+        public void setChangePercent(Double changePercent) { this.changePercent = changePercent; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
     }
-    
-    /**
-     * 错误恢复建议
-     */
-    @Data
+
     public static class RecoverySuggestion {
         private String type;
         private String message;
         private List<String> actions;
         private Boolean retryable;
         private Integer retryDelayMs;
+
+        public String getType() { return type; }
+        public void setType(String type) { this.type = type; }
+        public String getMessage() { return message; }
+        public void setMessage(String message) { this.message = message; }
+        public List<String> getActions() { return actions; }
+        public void setActions(List<String> actions) { this.actions = actions; }
+        public Boolean getRetryable() { return retryable; }
+        public void setRetryable(Boolean retryable) { this.retryable = retryable; }
+        public Integer getRetryDelayMs() { return retryDelayMs; }
+        public void setRetryDelayMs(Integer retryDelayMs) { this.retryDelayMs = retryDelayMs; }
     }
-    
-    /**
-     * 创建成功响应
-     */
+
     public static AiServiceResponse success(String requestId, ResponseData data) {
         AiServiceResponse response = new AiServiceResponse();
         response.setStatus("success");
@@ -204,10 +238,7 @@ public class AiServiceResponse {
         response.setData(data);
         return response;
     }
-    
-    /**
-     * 创建错误响应
-     */
+
     public static AiServiceResponse error(String requestId, Integer code, String message, RecoverySuggestion recovery) {
         AiServiceResponse response = new AiServiceResponse();
         response.setStatus("error");
@@ -217,10 +248,7 @@ public class AiServiceResponse {
         response.setRecovery(recovery);
         return response;
     }
-    
-    /**
-     * 创建超时响应
-     */
+
     public static AiServiceResponse timeout(String requestId) {
         RecoverySuggestion recovery = new RecoverySuggestion();
         recovery.setType("timeout");
@@ -228,7 +256,6 @@ public class AiServiceResponse {
         recovery.setRetryable(true);
         recovery.setRetryDelayMs(5000);
         recovery.setActions(List.of("稍后重试", "减少分析数据量", "联系管理员"));
-        
         return error(requestId, 503, "AI服务响应超时，请稍后重试", recovery);
     }
 }

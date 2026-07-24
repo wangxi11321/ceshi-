@@ -1,43 +1,54 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * 心电图结果实体类
- *
- * @author 系统生成
- */
-@Data
 public class EcgResult implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 索引号（syxh）
-     */
     private String syxh;
-
-
-    /**
-     * 检查项目名称
-     */
     private String reportName;
-
-
-    /**
-     * 检查日期
-     */
     private String applyDate;
-
-    /**
-     * 诊断结果
-     */
     private String diagnosticResult;
-
-    /**
-     * 报告描述（bgfbs）
-     */
     private String reportDescription;
+
+    public String getSyxh() {
+        return syxh;
+    }
+
+    public void setSyxh(String syxh) {
+        this.syxh = syxh;
+    }
+
+    public String getReportName() {
+        return reportName;
+    }
+
+    public void setReportName(String reportName) {
+        this.reportName = reportName;
+    }
+
+    public String getApplyDate() {
+        return applyDate;
+    }
+
+    public void setApplyDate(String applyDate) {
+        this.applyDate = applyDate;
+    }
+
+    public String getDiagnosticResult() {
+        return diagnosticResult;
+    }
+
+    public void setDiagnosticResult(String diagnosticResult) {
+        this.diagnosticResult = diagnosticResult;
+    }
+
+    public String getReportDescription() {
+        return reportDescription;
+    }
+
+    public void setReportDescription(String reportDescription) {
+        this.reportDescription = reportDescription;
+    }
 }

@@ -3,7 +3,8 @@ package com.medical.record.service.source;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medical.record.dto.CaseCoding;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -23,10 +24,10 @@ import java.util.Map;
  * 3. 转换逻辑：负责将JSON数据结构转换为CaseCoding领域对象
  * 4. 复用JsonDataLoader：使用现有的JsonDataLoader组件加载JSON数据，避免重复实现
  */
-@Slf4j
 @Component("jsonDataSource")
 public class JsonPatientDataSourceStrategy implements PatientDataSourceStrategy {
 
+    private static final Logger log = LoggerFactory.getLogger(JsonPatientDataSourceStrategy.class);
     private static final String SOURCE_TYPE = "json";
 
     private final JsonDataLoader jsonDataLoader;

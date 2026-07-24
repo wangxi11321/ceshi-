@@ -2,7 +2,8 @@ package com.medical.record.service.source;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -10,9 +11,10 @@ import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
 
-@Slf4j
 @Component
 public class JsonDataLoader {
+
+    private static final Logger log = LoggerFactory.getLogger(JsonDataLoader.class);
 
     @Value("${patient.data.file:medical-records-2024-02.json}")
     private String dataFilePath;

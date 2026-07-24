@@ -1,59 +1,34 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * 临床编码实体类
- * 对应临床编码SQL查询结果
- * 
- * @author System
- * @version 1.0.0
- */
-@Data
 public class ClinicalCoding implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 首页序号
-     */
     private String syxh;
-
-    /**
-     * 病历号
-     */
     private String blh;
-
-    /**
-     * 患者姓名
-     */
     private String hzxm;
-
-    /**
-     * 诊断类型
-     * 0-主要诊断，其他-其他诊断
-     */
     private String zdlx;
-
-    /**
-     * 诊断代码
-     */
     private String zddm;
-
-    /**
-     * 诊断名称
-     */
     private String zdmc;
-
-    /**
-     * 入院日期
-     */
     private String ryrq;
-
-    /**
-     * 出院日期
-     */
     private String cyrq;
+
+    public String getSyxh() { return syxh; }
+    public void setSyxh(String syxh) { this.syxh = syxh; }
+    public String getBlh() { return blh; }
+    public void setBlh(String blh) { this.blh = blh; }
+    public String getHzxm() { return hzxm; }
+    public void setHzxm(String hzxm) { this.hzxm = hzxm; }
+    public String getZdlx() { return zdlx; }
+    public void setZdlx(String zdlx) { this.zdlx = zdlx; }
+    public String getZddm() { return zddm; }
+    public void setZddm(String zddm) { this.zddm = zddm; }
+    public String getZdmc() { return zdmc; }
+    public void setZdmc(String zdmc) { this.zdmc = zdmc; }
+    public String getRyrq() { return ryrq; }
+    public void setRyrq(String ryrq) { this.ryrq = ryrq; }
+    public String getCyrq() { return cyrq; }
+    public void setCyrq(String cyrq) { this.cyrq = cyrq; }
 }

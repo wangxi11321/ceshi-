@@ -1,111 +1,87 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * 检验结果项实体类
- * 对应ExamResult表
- *
- * @author System
- * @version 1.0.0
- */
-@Data
 public class ExamResult implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 样本类型
-     */
     private String specimenType;
-
-    /**
-     * 检验项目
-     */
     private String examItemsMem;
-
-    /**
-     * 患者ID (syxh)
-     */
     private String syxh;
-
-    /**
-     * 病历号 (blh)
-     */
     private String patId;
-
-    /**
-     * 检验项中文
-     */
     private String itemCName;
-
-    /**
-     * 检验项英文
-     */
     private String itemEName;
-
-    /**
-     * 单位 (dw)
-     */
     private String itemUnit;
-
-    /**
-     * 检验结果
-     */
     private String examResult;
-
-    /**
-     * 异常标志 (ycbz)
-     */
     private String valueFlag;
-
-    /**
-     * 参考值
-     */
     private String referPrint;
-
-    /**
-     * 审核日期
-     */
     private String approveDate;
-
-    /**
-     * 报告类型,住院、门诊
-     */
     private String reportType;
-
     private String jyjg1;
     private String jyjg2;
     private String jyjg3;
     private String jyjg4;
     private String jyjg5;
 
-    /**
-     * 获取拼接后的检验结果
-     * 格式: jyjg1 + itemUnit + "," + jyjg2 + "," + jyjg3 + "," + jyjg4 + "," + jyjg5
-     *
-     * @return 拼接后的检验结果字符串
-     */
+    public String getSpecimenType() {
+        return specimenType;
+    }
+
+    public void setSpecimenType(String specimenType) {
+        this.specimenType = specimenType;
+    }
+
+    public String getExamItemsMem() {
+        return examItemsMem;
+    }
+
+    public void setExamItemsMem(String examItemsMem) {
+        this.examItemsMem = examItemsMem;
+    }
+
+    public String getSyxh() {
+        return syxh;
+    }
+
+    public void setSyxh(String syxh) {
+        this.syxh = syxh;
+    }
+
+    public String getPatId() {
+        return patId;
+    }
+
+    public void setPatId(String patId) {
+        this.patId = patId;
+    }
+
+    public String getItemCName() {
+        return itemCName;
+    }
+
+    public void setItemCName(String itemCName) {
+        this.itemCName = itemCName;
+    }
+
+    public String getItemEName() {
+        return itemEName;
+    }
+
+    public void setItemEName(String itemEName) {
+        this.itemEName = itemEName;
+    }
+
+    public String getItemUnit() {
+        return itemUnit;
+    }
+
+    public void setItemUnit(String itemUnit) {
+        this.itemUnit = itemUnit;
+    }
+
     public String getExamResult() {
         StringBuilder result = new StringBuilder();
-
-//        if (jyjg1 != null && !jyjg1.trim().isEmpty()) {
-//            result.append(jyjg1+jyjg2);
-//            if (itemUnit != null && !itemUnit.trim().isEmpty()) {
-//                result.append(itemUnit);
-//            }
-//        }
-//
-//        if (jyjg2 != null && !jyjg2.trim().isEmpty()) {
-//            result.append(";").append(jyjg2);
-//        }
-//
-//        if (jyjg3 != null && !jyjg3.trim().isEmpty()) {
-//            result.append(";").append(jyjg3);
-//        }
-
         if (jyjg4 == null || jyjg4.trim().isEmpty()) {
             result.append(jyjg1 + jyjg2);
             if (itemUnit != null && !itemUnit.trim().isEmpty()) {
@@ -117,12 +93,82 @@ public class ExamResult implements Serializable {
                 result.append(itemUnit);
             }
         }
-
-//        if (jyjg5 != null && !jyjg5.trim().isEmpty()) {
-//            result.append(";").append(jyjg5);
-//        }
-
         return result.toString();
     }
 
+    public void setExamResult(String examResult) {
+        this.examResult = examResult;
+    }
+
+    public String getValueFlag() {
+        return valueFlag;
+    }
+
+    public void setValueFlag(String valueFlag) {
+        this.valueFlag = valueFlag;
+    }
+
+    public String getReferPrint() {
+        return referPrint;
+    }
+
+    public void setReferPrint(String referPrint) {
+        this.referPrint = referPrint;
+    }
+
+    public String getApproveDate() {
+        return approveDate;
+    }
+
+    public void setApproveDate(String approveDate) {
+        this.approveDate = approveDate;
+    }
+
+    public String getReportType() {
+        return reportType;
+    }
+
+    public void setReportType(String reportType) {
+        this.reportType = reportType;
+    }
+
+    public String getJyjg1() {
+        return jyjg1;
+    }
+
+    public void setJyjg1(String jyjg1) {
+        this.jyjg1 = jyjg1;
+    }
+
+    public String getJyjg2() {
+        return jyjg2;
+    }
+
+    public void setJyjg2(String jyjg2) {
+        this.jyjg2 = jyjg2;
+    }
+
+    public String getJyjg3() {
+        return jyjg3;
+    }
+
+    public void setJyjg3(String jyjg3) {
+        this.jyjg3 = jyjg3;
+    }
+
+    public String getJyjg4() {
+        return jyjg4;
+    }
+
+    public void setJyjg4(String jyjg4) {
+        this.jyjg4 = jyjg4;
+    }
+
+    public String getJyjg5() {
+        return jyjg5;
+    }
+
+    public void setJyjg5(String jyjg5) {
+        this.jyjg5 = jyjg5;
+    }
 }

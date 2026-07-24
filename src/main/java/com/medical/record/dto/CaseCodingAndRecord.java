@@ -1,13 +1,22 @@
 package com.medical.record.dto;
 
-import lombok.Data;
-
-/**
- * 集成CaseCoding类 and DischargeRecordResponse类
- */
-
-@Data
 public class CaseCodingAndRecord {
     private CaseCoding caseCoding;
     private DischargeRecordResponse dischargeRecordResponse;
+
+    public CaseCoding getCaseCoding() {
+        return caseCoding;
+    }
+
+    public void setCaseCoding(CaseCoding caseCoding) {
+        this.caseCoding = caseCoding;
+    }
+
+    public DischargeRecordResponse getDischargeRecordResponse() {
+        return dischargeRecordResponse;
+    }
+
+    public void setDischargeRecordResponse(DischargeRecordResponse dischargeRecordResponse) {
+        this.dischargeRecordResponse = dischargeRecordResponse;
+    }
 }

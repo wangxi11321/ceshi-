@@ -1,74 +1,108 @@
 package com.medical.record.entity;
 
-import lombok.Data;
-
 import java.io.Serializable;
 
-/**
- * 手术操作实体类
- * 对应C#中的Procedures类
- * 数据通过SQL语句进行管理和查询获取
- * 
- * @author System
- * @version 1.0.0
- */
-@Data
 public class Procedures implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 首页序号
-     */
     private String syxh;
-
-    /**
-     * 病历号
-     */
     private String blh;
-
-    /**
-     * 日期
-     */
     private String date;
-
-    /**
-     * 编码
-     */
     private String code;
-
-    /**
-     * 名称
-     */
     private String name;
-
-    /**
-     * 级别
-     */
     private String level;
-
-    /**
-     * 级别代码
-     */
     private String djdm;
-
-    /**
-     * 排序
-     */
     private String ord;
-
-    /**
-     * 类型排序
-     */
     private String typeord;
-
-    /**
-     * 备注
-     */
     private String memo;
-
-    /**
-     * 操作类型
-     */
     private String operType;
+
+    public String getSyxh() {
+        return syxh;
+    }
+
+    public void setSyxh(String syxh) {
+        this.syxh = syxh;
+    }
+
+    public String getBlh() {
+        return blh;
+    }
+
+    public void setBlh(String blh) {
+        this.blh = blh;
+    }
+
+    public String getDate() {
+        return date;
+    }
+
+    public void setDate(String date) {
+        this.date = date;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getLevel() {
+        return level;
+    }
+
+    public void setLevel(String level) {
+        this.level = level;
+    }
+
+    public String getDjdm() {
+        return djdm;
+    }
+
+    public void setDjdm(String djdm) {
+        this.djdm = djdm;
+    }
+
+    public String getOrd() {
+        return ord;
+    }
+
+    public void setOrd(String ord) {
+        this.ord = ord;
+    }
+
+    public String getTypeord() {
+        return typeord;
+    }
+
+    public void setTypeord(String typeord) {
+        this.typeord = typeord;
+    }
+
+    public String getMemo() {
+        return memo;
+    }
+
+    public void setMemo(String memo) {
+        this.memo = memo;
+    }
+
+    public String getOperType() {
+        return operType;
+    }
+
+    public void setOperType(String operType) {
+        this.operType = operType;
+    }
 }

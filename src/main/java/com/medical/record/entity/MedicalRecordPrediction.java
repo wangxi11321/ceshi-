@@ -6,182 +6,309 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import lombok.Data;
-
 import java.time.LocalDateTime;
 
-/**
- * 医疗记录预测编码实体类
- * 用于存储大模型API返回的预测编码结果
- */
-@Data
 @TableName("medical_record_prediction")
 public class MedicalRecordPrediction {
 
-    /**
-     * 主键ID
-     */
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /**
-     * 首页序号
-     */
     @TableField("syxh")
     private String syxh;
 
-    /**
-     * 病案号
-     */
     @TableField("bah")
     private String bah;
 
-    /**
-     * 出院日期
-     */
     @TableField("cyrq")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime cyrq;
 
-    /**
-     * 标记 (0:主要诊断, 1:其他诊断, 2:病理诊断)
-     */
     @TableField("flag")
     private Integer flag;
 
-    /**
-     * 预测类型(0-主要诊断, 1-其他诊断, 2-病理诊断, 3-手术操作, 4-检验项目)
-     */
     @TableField("prediction_type")
     private Integer predictionType;
 
-    /**
-     * 编码
-     */
     @TableField("code")
     private String code;
 
-    /**
-     * 名称
-     */
     @TableField("name")
     private String name;
 
-    /**
-     * 排序
-     */
     @TableField("ord")
     private Integer ord;
 
-    /**
-     * 预测耗时(毫秒)
-     */
     @TableField("prediction_duration")
     private Integer predictionDuration;
 
-    /**
-     * 预测模型版本
-     */
     @TableField("model_version")
     private String modelVersion;
 
-    /**
-     * 预测API版本
-     */
     @TableField("api_version")
     private String apiVersion;
 
-    /**
-     * 系统标识（1-sys系统，2-病案系统，3-his系统）
-     */
     @TableField("sys_flag")
     private Integer sysFlag;
 
-    /**
-     * 预测触发方式(1-定时任务, 2-手动触发, 3-API调用)
-     */
     @TableField("trigger_type")
     private Integer triggerType;
 
-    /**
-     * 预测状态（0-待处理，1-处理中，2-成功，3-失败）
-     */
     @TableField("prediction_status")
     private Integer predictionStatus;
 
-    /**
-     * 是否引用（0-否，1-是）
-     */
     @TableField("is_reference")
     private Integer isReference;
 
-    /**
-     * 审核状态(0-待审核, 1-审核中, 2-审核通过, 3-审核不通过)
-     */
     @TableField("review_status")
     private Integer reviewStatus;
 
-    /**
-     * 审核人ID
-     */
     @TableField("reviewer_id")
     private String reviewerId;
 
-    /**
-     * 审核时间
-     */
     @TableField("review_time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime reviewTime;
 
-    /**
-     * 审核意见
-     */
     @TableField("review_comments")
     private String reviewComments;
 
-    /**
-     * 原始数据
-     */
     @TableField("raw_data")
     private String rawData;
 
-    /**
-     * 预测结果
-     */
     @TableField("prediction_result")
     private String predictionResult;
 
-    /**
-     * 预测失败原因
-     */
     @TableField("failure_reason")
     private String failureReason;
 
-    /**
-     * 创建时间
-     */
     @TableField("create_time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
-    /**
-     * 更新时间
-     */
     @TableField("update_time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
 
-    /**
-     * 创建者
-     */
     @TableField("create_by")
     private String createBy;
 
-    /**
-     * 更新者
-     */
     @TableField("update_by")
     private String updateBy;
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getSyxh() {
+        return syxh;
+    }
+
+    public void setSyxh(String syxh) {
+        this.syxh = syxh;
+    }
+
+    public String getBah() {
+        return bah;
+    }
+
+    public void setBah(String bah) {
+        this.bah = bah;
+    }
+
+    public LocalDateTime getCyrq() {
+        return cyrq;
+    }
+
+    public void setCyrq(LocalDateTime cyrq) {
+        this.cyrq = cyrq;
+    }
+
+    public Integer getFlag() {
+        return flag;
+    }
+
+    public void setFlag(Integer flag) {
+        this.flag = flag;
+    }
+
+    public Integer getPredictionType() {
+        return predictionType;
+    }
+
+    public void setPredictionType(Integer predictionType) {
+        this.predictionType = predictionType;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getOrd() {
+        return ord;
+    }
+
+    public void setOrd(Integer ord) {
+        this.ord = ord;
+    }
+
+    public Integer getPredictionDuration() {
+        return predictionDuration;
+    }
+
+    public void setPredictionDuration(Integer predictionDuration) {
+        this.predictionDuration = predictionDuration;
+    }
+
+    public String getModelVersion() {
+        return modelVersion;
+    }
+
+    public void setModelVersion(String modelVersion) {
+        this.modelVersion = modelVersion;
+    }
+
+    public String getApiVersion() {
+        return apiVersion;
+    }
+
+    public void setApiVersion(String apiVersion) {
+        this.apiVersion = apiVersion;
+    }
+
+    public Integer getSysFlag() {
+        return sysFlag;
+    }
+
+    public void setSysFlag(Integer sysFlag) {
+        this.sysFlag = sysFlag;
+    }
+
+    public Integer getTriggerType() {
+        return triggerType;
+    }
+
+    public void setTriggerType(Integer triggerType) {
+        this.triggerType = triggerType;
+    }
+
+    public Integer getPredictionStatus() {
+        return predictionStatus;
+    }
+
+    public void setPredictionStatus(Integer predictionStatus) {
+        this.predictionStatus = predictionStatus;
+    }
+
+    public Integer getIsReference() {
+        return isReference;
+    }
+
+    public void setIsReference(Integer isReference) {
+        this.isReference = isReference;
+    }
+
+    public Integer getReviewStatus() {
+        return reviewStatus;
+    }
+
+    public void setReviewStatus(Integer reviewStatus) {
+        this.reviewStatus = reviewStatus;
+    }
+
+    public String getReviewerId() {
+        return reviewerId;
+    }
+
+    public void setReviewerId(String reviewerId) {
+        this.reviewerId = reviewerId;
+    }
+
+    public LocalDateTime getReviewTime() {
+        return reviewTime;
+    }
+
+    public void setReviewTime(LocalDateTime reviewTime) {
+        this.reviewTime = reviewTime;
+    }
+
+    public String getReviewComments() {
+        return reviewComments;
+    }
+
+    public void setReviewComments(String reviewComments) {
+        this.reviewComments = reviewComments;
+    }
+
+    public String getRawData() {
+        return rawData;
+    }
+
+    public void setRawData(String rawData) {
+        this.rawData = rawData;
+    }
+
+    public String getPredictionResult() {
+        return predictionResult;
+    }
+
+    public void setPredictionResult(String predictionResult) {
+        this.predictionResult = predictionResult;
+    }
+
+    public String getFailureReason() {
+        return failureReason;
+    }
+
+    public void setFailureReason(String failureReason) {
+        this.failureReason = failureReason;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    public String getCreateBy() {
+        return createBy;
+    }
+
+    public void setCreateBy(String createBy) {
+        this.createBy = createBy;
+    }
+
+    public String getUpdateBy() {
+        return updateBy;
+    }
+
+    public void setUpdateBy(String updateBy) {
+        this.updateBy = updateBy;
+    }
 }

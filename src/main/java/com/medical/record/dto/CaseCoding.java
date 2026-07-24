@@ -1,6 +1,5 @@
 package com.medical.record.dto;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.medical.record.entity.Diagnoses;
 import com.medical.record.entity.ExamResult;
@@ -8,249 +7,189 @@ import com.medical.record.entity.EcgResult;
 import com.medical.record.entity.Procedures;
 import com.medical.record.entity.TempMedicalOrders;
 import com.medical.record.entity.UncategorizedSurgeries;
-
-import lombok.Data;
-
 import com.medical.record.entity.RisResults;
 
 import java.util.List;
 import java.util.Map;
 
-/**
- * 病例编码DTO类
- * 对应C#版本的CaseCoding类
- * 包含患者基本信息、诊断信息、手术操作、医嘱和检查报告等
- */
-@Data
 public class CaseCoding {
-    /**
-     * 患者ID
-     */
+
     @JsonProperty("PatId")
     private String patId;
 
-    /**
-     * 病历号
-     */
     @JsonProperty("Blh")
     private String blh;
 
-    /**
-     * 患者姓名
-     */
     @JsonProperty("Hzxm")
     private String name;
 
-    /**
-     * 医疗编号
-     */
     @JsonProperty("MedicalNum")
     private String medicalNum;
 
-    /**
-     * 年龄
-     */
     @JsonProperty("Xsnl")
     private String xsnl;
 
-    /**
-     * 性别
-     */
     @JsonProperty("Sex")
     private String sex;
 
-    /**
-     * 入院日期
-     */
     @JsonProperty("Ryrq")
     private String ryrq;
 
-    /**
-     * 出院时间
-     */
     @JsonProperty("OutHospTime")
     private String outHospTime;
 
-
-    /**
-     * 入院科室名称
-     */
     @JsonProperty("Ryksmc")
     private String ryksmc;
 
-    /**
-     * 出院科室名称
-     */
     @JsonProperty("Cyksmc")
     private String cyksmc;
 
-
-    /**
-     * 出院病区名称
-     */
     private String bqmc;
 
-
-    /**
-     * 医生代码
-     */
     private String ysdm;
 
-
-    /**
-     * 疾病诊断
-     */
     @JsonProperty("Diagnoses")
     private Diagnoses diagnoses;
 
-    /**
-     * 手术操作列表
-     */
     @JsonProperty("Procedures")
     private List<Procedures> procedures;
 
-
-
-    /**
-     * 住院记录
-     */
     @JsonProperty("InHospRecord")
     private Map<String, String> inHospRecord;
 
-    /**
-     * 出院记录
-     */
     @JsonProperty("OutHospRecord")
     private Map<String, String> outHospRecord;
 
-    /**
-     * 手术记录
-     */
     @JsonProperty("OperationRecords")
     private Map<String, String> operationRecords;
 
-    /**
-     * 转入记录
-     */
     @JsonProperty("TransferInRecord")
     private Map<String, String> transferInRecord;
 
-    /**
-     * 转出记录
-     */
     @JsonProperty("TransferOutRecord")
     private Map<String, String> transferOutRecord;
 
-    /**
-     * 有创操作诊疗记录
-     */
     @JsonProperty("InvasiveProcedureRecord")
     private Map<String, String> invasiveProcedureRecord;
 
-    /**
-     * 会诊申请单：可以不考虑加载进去
-     */
-    // @JsonProperty("ConsultationApplicationRecord")
-    // private Map<String, String> consultationApplicationRecord;
-
-    /**
-     * 主任医师查房记录 --全部取出来
-     */
     @JsonProperty("ChiefWardRoundRecord")
     private Map<String, String> chiefWardRoundRecord;
 
-    /**
-     * 副主任医师查房记录--全部取出来
-     */
     @JsonProperty("AssociateChiefWardRoundRecord")
     private Map<String, String> associateChiefWardRoundRecord;
 
-    /**
-     * TODO 术前病程
-     * 剖宫产记录单
-     */
     @JsonProperty("CesareanSectionRecord")
     private Map<String, String> cesareanSectionRecord;
 
-    /**
-     * 阴道分娩记录单
-     */
     @JsonProperty("VaginalDeliveryRecord")
     private Map<String, String> vaginalDeliveryRecord;
 
-    /**
-     * 日间手术24小时入出院记录
-     */
     @JsonProperty("DaySurgery24hRecord")
     private Map<String, String> daySurgery24hRecord;
 
-    /**
-     * 24小时内入院死亡记录
-     */
     @JsonProperty("DeathWithin24hRecord")
     private Map<String, String> deathWithin24hRecord;
 
-    /**
-     * 危急值记录
-     */
     @JsonProperty("CriticalValueRecord")
     private Map<String, String> criticalValueRecord;
 
-    /**
-     * 抢救记录
-     */
     @JsonProperty("RescueRecord")
     private Map<String, String> rescueRecord;
 
-    /**
-     * 输血记录
-     */
     @JsonProperty("BloodTransfusionRecord")
     private Map<String, String> bloodTransfusionRecord;
 
-    /**
-     * 临时医嘱列表
-     *  TODO 治疗医嘱
-     */
     @JsonProperty("TempMedicalOrders")
     private List<TempMedicalOrders> tempMedicalOrders;
 
-    /**
-     * 检查报告列表
-     */
     @JsonProperty("RisResults")
     private List<RisResults> risResults;
 
-    /**
-     * 病理报告列表
-     */
     @JsonProperty("PathologyResult")
     private List<RisResults> pathologyResult;
 
-    /**
-     * 检验结果（结构化数据，用于大模型分析）
-     */
     @JsonProperty("ExamResults")
-    //@JsonInclude(JsonInclude.Include.NON_NULL)
     private ExamResultStructure examResults;
 
-    /**
-     * 未归档手术列表
-     */
     @JsonProperty("UncategorizedSurgeries")
-   // @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<UncategorizedSurgeries> uncategorizedSurgeries;
 
-    /**
-     * 未登记手术列表
-     */
     @JsonProperty("UnregisteredProcedures")
     private List<Procedures> unregisteredProcedures;
 
-    /**
-     * 心电图结果列表
-     */
     @JsonProperty("EcgResults")
     private List<EcgResult> ecgResults;
 
+    public String getPatId() { return patId; }
+    public void setPatId(String patId) { this.patId = patId; }
+    public String getBlh() { return blh; }
+    public void setBlh(String blh) { this.blh = blh; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getMedicalNum() { return medicalNum; }
+    public void setMedicalNum(String medicalNum) { this.medicalNum = medicalNum; }
+    public String getXsnl() { return xsnl; }
+    public void setXsnl(String xsnl) { this.xsnl = xsnl; }
+    public String getSex() { return sex; }
+    public void setSex(String sex) { this.sex = sex; }
+    public String getRyrq() { return ryrq; }
+    public void setRyrq(String ryrq) { this.ryrq = ryrq; }
+    public String getOutHospTime() { return outHospTime; }
+    public void setOutHospTime(String outHospTime) { this.outHospTime = outHospTime; }
+    public String getRyksmc() { return ryksmc; }
+    public void setRyksmc(String ryksmc) { this.ryksmc = ryksmc; }
+    public String getCyksmc() { return cyksmc; }
+    public void setCyksmc(String cyksmc) { this.cyksmc = cyksmc; }
+    public String getBqmc() { return bqmc; }
+    public void setBqmc(String bqmc) { this.bqmc = bqmc; }
+    public String getYsdm() { return ysdm; }
+    public void setYsdm(String ysdm) { this.ysdm = ysdm; }
+    public Diagnoses getDiagnoses() { return diagnoses; }
+    public void setDiagnoses(Diagnoses diagnoses) { this.diagnoses = diagnoses; }
+    public List<Procedures> getProcedures() { return procedures; }
+    public void setProcedures(List<Procedures> procedures) { this.procedures = procedures; }
+    public Map<String, String> getInHospRecord() { return inHospRecord; }
+    public void setInHospRecord(Map<String, String> inHospRecord) { this.inHospRecord = inHospRecord; }
+    public Map<String, String> getOutHospRecord() { return outHospRecord; }
+    public void setOutHospRecord(Map<String, String> outHospRecord) { this.outHospRecord = outHospRecord; }
+    public Map<String, String> getOperationRecords() { return operationRecords; }
+    public void setOperationRecords(Map<String, String> operationRecords) { this.operationRecords = operationRecords; }
+    public Map<String, String> getTransferInRecord() { return transferInRecord; }
+    public void setTransferInRecord(Map<String, String> transferInRecord) { this.transferInRecord = transferInRecord; }
+    public Map<String, String> getTransferOutRecord() { return transferOutRecord; }
+    public void setTransferOutRecord(Map<String, String> transferOutRecord) { this.transferOutRecord = transferOutRecord; }
+    public Map<String, String> getInvasiveProcedureRecord() { return invasiveProcedureRecord; }
+    public void setInvasiveProcedureRecord(Map<String, String> invasiveProcedureRecord) { this.invasiveProcedureRecord = invasiveProcedureRecord; }
+    public Map<String, String> getChiefWardRoundRecord() { return chiefWardRoundRecord; }
+    public void setChiefWardRoundRecord(Map<String, String> chiefWardRoundRecord) { this.chiefWardRoundRecord = chiefWardRoundRecord; }
+    public Map<String, String> getAssociateChiefWardRoundRecord() { return associateChiefWardRoundRecord; }
+    public void setAssociateChiefWardRoundRecord(Map<String, String> associateChiefWardRoundRecord) { this.associateChiefWardRoundRecord = associateChiefWardRoundRecord; }
+    public Map<String, String> getCesareanSectionRecord() { return cesareanSectionRecord; }
+    public void setCesareanSectionRecord(Map<String, String> cesareanSectionRecord) { this.cesareanSectionRecord = cesareanSectionRecord; }
+    public Map<String, String> getVaginalDeliveryRecord() { return vaginalDeliveryRecord; }
+    public void setVaginalDeliveryRecord(Map<String, String> vaginalDeliveryRecord) { this.vaginalDeliveryRecord = vaginalDeliveryRecord; }
+    public Map<String, String> getDaySurgery24hRecord() { return daySurgery24hRecord; }
+    public void setDaySurgery24hRecord(Map<String, String> daySurgery24hRecord) { this.daySurgery24hRecord = daySurgery24hRecord; }
+    public Map<String, String> getDeathWithin24hRecord() { return deathWithin24hRecord; }
+    public void setDeathWithin24hRecord(Map<String, String> deathWithin24hRecord) { this.deathWithin24hRecord = deathWithin24hRecord; }
+    public Map<String, String> getCriticalValueRecord() { return criticalValueRecord; }
+    public void setCriticalValueRecord(Map<String, String> criticalValueRecord) { this.criticalValueRecord = criticalValueRecord; }
+    public Map<String, String> getRescueRecord() { return rescueRecord; }
+    public void setRescueRecord(Map<String, String> rescueRecord) { this.rescueRecord = rescueRecord; }
+    public Map<String, String> getBloodTransfusionRecord() { return bloodTransfusionRecord; }
+    public void setBloodTransfusionRecord(Map<String, String> bloodTransfusionRecord) { this.bloodTransfusionRecord = bloodTransfusionRecord; }
+    public List<TempMedicalOrders> getTempMedicalOrders() { return tempMedicalOrders; }
+    public void setTempMedicalOrders(List<TempMedicalOrders> tempMedicalOrders) { this.tempMedicalOrders = tempMedicalOrders; }
+    public List<RisResults> getRisResults() { return risResults; }
+    public void setRisResults(List<RisResults> risResults) { this.risResults = risResults; }
+    public List<RisResults> getPathologyResult() { return pathologyResult; }
+    public void setPathologyResult(List<RisResults> pathologyResult) { this.pathologyResult = pathologyResult; }
+    public ExamResultStructure getExamResults() { return examResults; }
+    public void setExamResults(ExamResultStructure examResults) { this.examResults = examResults; }
+    public List<UncategorizedSurgeries> getUncategorizedSurgeries() { return uncategorizedSurgeries; }
+    public void setUncategorizedSurgeries(List<UncategorizedSurgeries> uncategorizedSurgeries) { this.uncategorizedSurgeries = uncategorizedSurgeries; }
+    public List<Procedures> getUnregisteredProcedures() { return unregisteredProcedures; }
+    public void setUnregisteredProcedures(List<Procedures> unregisteredProcedures) { this.unregisteredProcedures = unregisteredProcedures; }
+    public List<EcgResult> getEcgResults() { return ecgResults; }
+    public void setEcgResults(List<EcgResult> ecgResults) { this.ecgResults = ecgResults; }
 }
