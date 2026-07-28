@@ -47,16 +47,21 @@ public class ExamResultProcessor {
             }
 
             // 获取并处理检查结果（RIS）
+            String inspectionText = null;
             List<RisResults> risResults = caseCoding.getRisResults();
             if (risResults != null && !risResults.isEmpty()) {
-                result.setInspectionText(buildInspectionText(risResults));
+                inspectionText = buildInspectionText(risResults);
             }
 
             // 获取并处理心电图结果
+            String ecgText = null;
             List<EcgResult> ecgResults = caseCoding.getEcgResults();
             if (ecgResults != null && !ecgResults.isEmpty()) {
-                result.setEcgText(buildEcgText(ecgResults));
+                ecgText = buildEcgText(ecgResults);
             }
+
+            // 心电图属于检查，将其合并到【检查】中，不再单独设置心电图段落
+            result.setInspectionText(mergeInspectionAndEcg(inspectionText, ecgText));
 
             if (result.isEmpty()) {
                 logger.warn("未找到辅助检查结果，syxh: {}", syxh);
@@ -354,8 +359,8 @@ public class ExamResultProcessor {
             return null;
         }
 
-        // 格式：心电图\n日期 报告名：诊断结果：内容；\n...
-        StringBuilder sb = new StringBuilder("【心电图】\n");
+        // 格式：日期 报告名：诊断结果：内容；\n...
+        StringBuilder sb = new StringBuilder();
         for (String line : lines) {
             sb.append(line).append("；\n");
         }
@@ -364,6 +369,33 @@ public class ExamResultProcessor {
             sb.setLength(sb.length() - 1);
         }
         return sb.toString();
+    }
+
+    /**
+     * 将心电图内容合并到【检查】中。
+     *
+     * @param inspectionText RIS检查文本，已包含【检查】标题
+     * @param ecgText 心电图文本，不包含独立标题
+     * @return 合并后的检查文本
+     */
+    private String mergeInspectionAndEcg(String inspectionText, String ecgText) {
+        boolean hasInspection = !isBlank(inspectionText);
+        boolean hasEcg = !isBlank(ecgText);
+
+        if (!hasInspection && !hasEcg) {
+            return null;
+        }
+
+        if (hasInspection && hasEcg) {
+            return inspectionText + "\n" + ecgText;
+        }
+
+        if (hasInspection) {
+            return inspectionText;
+        }
+
+        // 只有心电图时补充【检查】标题，确保输出分类保持一致
+        return "【检查】\n" + ecgText;
     }
 
     /**

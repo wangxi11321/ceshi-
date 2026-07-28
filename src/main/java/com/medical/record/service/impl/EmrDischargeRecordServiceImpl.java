@@ -6,6 +6,7 @@ import com.medical.record.service.IEmrPredictionLogService;
 import com.medical.record.service.IPatientService;
 import com.medical.record.service.discharge.AuxiliaryExamResult;
 import com.medical.record.service.discharge.DiagnosisFormatter;
+import com.medical.record.service.discharge.DischargeMedicationFormatter;
 import com.medical.record.service.discharge.EmrDischargeRecordGenerator;
 import com.medical.record.service.discharge.ExamResultProcessor;
 import org.slf4j.Logger;
@@ -60,6 +61,7 @@ public class EmrDischargeRecordServiceImpl implements IEmrDischargeRecordService
     private static final String NAME_DISCHARGE_ADVICE = "出院医嘱";
 
     private final DiagnosisFormatter diagnosisFormatter;
+    private final DischargeMedicationFormatter dischargeMedicationFormatter;
     private final ExamResultProcessor examResultProcessor;
     private final EmrDischargeRecordGenerator emrDischargeRecordGenerator;
 
@@ -68,6 +70,7 @@ public class EmrDischargeRecordServiceImpl implements IEmrDischargeRecordService
             LlmApiService llmApiService) {
 
         this.diagnosisFormatter = new DiagnosisFormatter();
+        this.dischargeMedicationFormatter = new DischargeMedicationFormatter();
         this.examResultProcessor = new ExamResultProcessor();
         this.emrDischargeRecordGenerator = new EmrDischargeRecordGenerator(patientService, llmApiService);
         logger.info("EmrDischargeRecordServiceImpl 初始化完成");
@@ -122,7 +125,10 @@ public class EmrDischargeRecordServiceImpl implements IEmrDischargeRecordService
                 dischargeSymptomsSigns != null ? dischargeSymptomsSigns.length() : 0);
 
         logger.info("[{}] 开始查询出院医嘱", syxh);
-        String dischargeAdvice = getDischargeAdvice(syxh,dischargeRecordResponse);
+        String dischargeMedication = dischargeMedicationFormatter.format(caseCoding.getTempMedicalOrders());
+        String dischargeAdvice = mergeDischargeMedicationAndAdvice(
+                dischargeMedication,
+                getDischargeAdvice(syxh,dischargeRecordResponse));
         logger.info("[{}] 出院医嘱查询完成，内容长度: {}", syxh,
                 dischargeAdvice != null ? dischargeAdvice.length() : 0);
 
@@ -282,6 +288,21 @@ public class EmrDischargeRecordServiceImpl implements IEmrDischargeRecordService
         field.setDldm_name(dldmName);
         field.setContent(content != null ? content : "");
         return field;
+    }
+
+    /**
+     * 医院病历模板已固定“出院带药”等标题，此处只合并标题下的实际内容。
+     */
+    private String mergeDischargeMedicationAndAdvice(String medication, String advice) {
+        boolean hasMedication = medication != null && !medication.trim().isEmpty();
+        boolean hasAdvice = advice != null && !advice.trim().isEmpty();
+        if (!hasMedication) {
+            return hasAdvice ? advice : null;
+        }
+        if (!hasAdvice) {
+            return medication;
+        }
+        return medication + "\n" + advice;
     }
 
     /**

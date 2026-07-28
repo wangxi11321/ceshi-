@@ -11,15 +11,43 @@
 
 
     <select id="selectEcgResultsByPatIdList" resultMap="BaseResultMap">
+        <!-- 原来的常规心电查询 -->
         SELECT
-               a.caseno ,
-               a.reportname ,
-               a.ApplyDate,
-               a.RepDiagnose
-        FROM ViewReportwzh (nolock) a
-
+            a.caseno,
+            a.reportname,
+            a.ApplyDate,
+            a.RepDiagnose
+        FROM ViewReportLwzh a WITH (NOLOCK)
         WHERE a.caseno IN
-        <foreach collection="patIdList" item="patId" open="(" separator="," close=")">
+        <foreach collection="patIdList"
+                item="patId"
+                open="("
+                separator=","
+                close=")">
+            #{patId}
+        </foreach>
+
+        UNION ALL
+
+        <!-- 新增动态心电查询 -->
+        SELECT
+            a.syxh AS caseno,
+            N'动态心电图' AS reportname,
+            c.sjrq AS ApplyDate,
+            c.xmjg AS RepDiagnose
+        FROM ZY_BRSYK a WITH (NOLOCK)
+        INNER JOIN SF_YS_REPORT b WITH (NOLOCK)
+            ON a.syxh = b.syxh
+        INNER JOIN SF_JCJGK c WITH (NOLOCK)
+            ON b.repno = c.bgdh
+        WHERE c.bglx LIKE '%ECG%'
+        AND c.xmdm = 'JCL'
+        AND a.syxh IN
+        <foreach collection="patIdList"
+                item="patId"
+                open="("
+                separator=","
+                close=")">
             #{patId}
         </foreach>
     </select>
